@@ -54,6 +54,13 @@ FEATURE_FIELDS = (
     "direction_ratio",
 )
 
+PACKET_EVENT_FIELDS = (
+    "flow_id",
+    "timestamp_ns",
+    "direction",
+    "packet_size",
+)
+
 
 @dataclass(frozen=True)
 class ManifestEntry:
@@ -66,9 +73,18 @@ class ManifestEntry:
     min_bytes: int = 1
 
     def __post_init__(self) -> None:
-        if self.min_packets < 1:
+        if (
+            not isinstance(self.min_packets, int)
+            or isinstance(self.min_packets, bool)
+            or self.min_packets < 1
+        ):
             raise ValueError("min_packets must be a positive integer")
-        if self.min_bytes < 1:
+
+        if (
+            not isinstance(self.min_bytes, int)
+            or isinstance(self.min_bytes, bool)
+            or self.min_bytes < 1
+        ):
             raise ValueError("min_bytes must be a positive integer")
 
 
@@ -86,6 +102,7 @@ class Flow:
 
     packet_sizes: list[int] = field(default_factory=list)
     timestamps: list[float] = field(default_factory=list)
+    packet_events: list[dict[str, Any]] = field(default_factory=list)
     total_bytes: int = 0
     outbound_packets: int = 0
     inbound_packets: int = 0
@@ -95,6 +112,7 @@ class Flow:
         timestamp: float,
         packet_size: int,
         outbound: bool,
+        collect_packet_event: bool = False,
     ) -> None:
         self.packet_sizes.append(packet_size)
         self.timestamps.append(timestamp)
@@ -106,6 +124,16 @@ class Flow:
             self.outbound_packets += 1
         else:
             self.inbound_packets += 1
+
+        if collect_packet_event:
+            self.packet_events.append(
+                {
+                    "flow_id": self.flow_id,
+                    "timestamp_ns": int(round(timestamp * 1_000_000_000)),
+                    "direction": "outbound" if outbound else "inbound",
+                    "packet_size": packet_size,
+                }
+            )
 
     def meets_thresholds(self) -> bool:
         return (
@@ -166,12 +194,14 @@ class FlowCollector:
         device_addresses: dict[str, set[str]],
         manifest: list[ManifestEntry],
         idle_timeout_s: float = 5.0,
+        collect_packet_events: bool = False,
     ) -> None:
         if idle_timeout_s <= 0:
             raise ValueError("idle_timeout_s must be positive")
 
         self.device_addresses = device_addresses
         self.idle_timeout_s = idle_timeout_s
+        self.collect_packet_events = collect_packet_events
 
         self.manifest: dict[
             tuple[str, str, int], ManifestEntry
@@ -189,13 +219,19 @@ class FlowCollector:
 
         self.flows: dict[tuple[Any, ...], Flow] = {}
         self.completed: list[dict[str, Any]] = []
+        self.completed_events: list[dict[str, Any]] = []
+
         self.next_flow_id = 1
         self.lock = threading.Lock()
+
         self.ignored_interface_packets = 0
         self.invalid_packets = 0
         self.non_device_packets = 0
         self.unmatched_packets = 0
-        self.unmatched_endpoints: dict[tuple[str, str, int], int] = defaultdict(int)
+        self.unmatched_endpoints: dict[
+            tuple[str, str, int], int
+        ] = defaultdict(int)
+
         self.filtered_flows = 0
         self.filtered_by_label: dict[str, int] = defaultdict(int)
         self.exported_flows = 0
@@ -206,6 +242,9 @@ class FlowCollector:
             self.completed.append(flow.to_record())
             self.exported_flows += 1
             self.exported_by_label[flow.label] += 1
+
+            if self.collect_packet_events:
+                self.completed_events.extend(flow.packet_events)
         else:
             self.filtered_flows += 1
             self.filtered_by_label[flow.label] += 1
@@ -231,16 +270,31 @@ class FlowCollector:
 
         tcp_layer = packet.getlayer(TCP)
         if tcp_layer is not None:
-            return src, dst, int(tcp_layer.sport), int(tcp_layer.dport), "tcp", packet_size
+            return (
+                src,
+                dst,
+                int(tcp_layer.sport),
+                int(tcp_layer.dport),
+                "tcp",
+                packet_size,
+            )
 
         udp_layer = packet.getlayer(UDP)
         if udp_layer is not None:
-            return src, dst, int(udp_layer.sport), int(udp_layer.dport), "udp", packet_size
+            return (
+                src,
+                dst,
+                int(udp_layer.sport),
+                int(udp_layer.dport),
+                "udp",
+                packet_size,
+            )
 
         if not is_ipv6:
             protocol = "icmp" if ip_proto == 1 else "other"
         else:
             protocol = "icmpv6" if ip_proto == 58 else "other"
+
         return src, dst, 0, 0, protocol, packet_size
 
     @staticmethod
@@ -252,49 +306,94 @@ class FlowCollector:
 
         offset = 14
         ethertype = struct.unpack("!H", frame[12:14])[0]
+
         while ethertype in (0x8100, 0x88A8):
             if len(frame) < offset + 4:
                 raise ValueError("Truncated VLAN tag")
-            ethertype = struct.unpack("!H", frame[offset + 2:offset + 4])[0]
+
+            ethertype = struct.unpack(
+                "!H",
+                frame[offset + 2:offset + 4],
+            )[0]
             offset += 4
 
         if ethertype == 0x0800:
             if len(frame) < offset + 20:
                 raise ValueError("Truncated IPv4 header")
+
             ihl = (frame[offset] & 0x0F) * 4
             if ihl < 20 or len(frame) < offset + ihl:
                 raise ValueError("Invalid IPv4 header length")
+
             packet_size, ip_proto = struct.unpack(
-                "!H5xB", frame[offset + 2:offset + 10]
+                "!H5xB",
+                frame[offset + 2:offset + 10],
             )
-            src = socket.inet_ntop(socket.AF_INET, frame[offset + 12:offset + 16])
-            dst = socket.inet_ntop(socket.AF_INET, frame[offset + 16:offset + 20])
+
+            src = socket.inet_ntop(
+                socket.AF_INET,
+                frame[offset + 12:offset + 16],
+            )
+            dst = socket.inet_ntop(
+                socket.AF_INET,
+                frame[offset + 16:offset + 20],
+            )
+
             l4_offset = offset + ihl
+
             if ip_proto == 6 and len(frame) >= l4_offset + 4:
-                sport, dport = struct.unpack("!HH", frame[l4_offset:l4_offset + 4])
+                sport, dport = struct.unpack(
+                    "!HH",
+                    frame[l4_offset:l4_offset + 4],
+                )
                 return src, dst, sport, dport, "tcp", packet_size
+
             if ip_proto == 17 and len(frame) >= l4_offset + 4:
-                sport, dport = struct.unpack("!HH", frame[l4_offset:l4_offset + 4])
+                sport, dport = struct.unpack(
+                    "!HH",
+                    frame[l4_offset:l4_offset + 4],
+                )
                 return src, dst, sport, dport, "udp", packet_size
+
             protocol = "icmp" if ip_proto == 1 else "other"
             return src, dst, 0, 0, protocol, packet_size
 
         if ethertype == 0x86DD:
             if len(frame) < offset + 40:
                 raise ValueError("Truncated IPv6 header")
+
             payload_len, next_hdr = struct.unpack(
-                "!H B", frame[offset + 4:offset + 7]
+                "!H B",
+                frame[offset + 4:offset + 7],
             )
+
             packet_size = 40 + payload_len
-            src = socket.inet_ntop(socket.AF_INET6, frame[offset + 8:offset + 24])
-            dst = socket.inet_ntop(socket.AF_INET6, frame[offset + 24:offset + 40])
+
+            src = socket.inet_ntop(
+                socket.AF_INET6,
+                frame[offset + 8:offset + 24],
+            )
+            dst = socket.inet_ntop(
+                socket.AF_INET6,
+                frame[offset + 24:offset + 40],
+            )
+
             l4_offset = offset + 40
+
             if next_hdr == 6 and len(frame) >= l4_offset + 4:
-                sport, dport = struct.unpack("!HH", frame[l4_offset:l4_offset + 4])
+                sport, dport = struct.unpack(
+                    "!HH",
+                    frame[l4_offset:l4_offset + 4],
+                )
                 return src, dst, sport, dport, "tcp", packet_size
+
             if next_hdr == 17 and len(frame) >= l4_offset + 4:
-                sport, dport = struct.unpack("!HH", frame[l4_offset:l4_offset + 4])
+                sport, dport = struct.unpack(
+                    "!HH",
+                    frame[l4_offset:l4_offset + 4],
+                )
                 return src, dst, sport, dport, "udp", packet_size
+
             protocol = "icmpv6" if next_hdr == 58 else "other"
             return src, dst, 0, 0, protocol, packet_size
 
@@ -329,10 +428,13 @@ class FlowCollector:
         entry = self.manifest.get(
             (device_id, protocol, server_port)
         )
+
         if entry is None:
             with self.lock:
                 self.unmatched_packets += 1
-                self.unmatched_endpoints[(device_id, protocol, server_port)] += 1
+                self.unmatched_endpoints[
+                    (device_id, protocol, server_port)
+                ] += 1
             return
 
         endpoint_a = (src, src_port)
@@ -370,7 +472,12 @@ class FlowCollector:
                 self.next_flow_id += 1
                 self.flows[key] = flow
 
-            flow.add_packet(timestamp, packet_size, outbound)
+            flow.add_packet(
+                timestamp=timestamp,
+                packet_size=packet_size,
+                outbound=outbound,
+                collect_packet_event=self.collect_packet_events,
+            )
 
     def process_raw_ethernet(
         self,
@@ -384,9 +491,14 @@ class FlowCollector:
             return
 
         try:
-            src, dst, src_port, dst_port, protocol, packet_size = (
-                self._extract_ethernet_info(frame)
-            )
+            (
+                src,
+                dst,
+                src_port,
+                dst_port,
+                protocol,
+                packet_size,
+            ) = self._extract_ethernet_info(frame)
         except (ValueError, OSError, struct.error):
             with self.lock:
                 self.invalid_packets += 1
@@ -415,9 +527,14 @@ class FlowCollector:
             return
 
         try:
-            src, dst, src_port, dst_port, protocol, packet_size = (
-                self._extract_packet_info(packet)
-            )
+            (
+                src,
+                dst,
+                src_port,
+                dst_port,
+                protocol,
+                packet_size,
+            ) = self._extract_packet_info(packet)
         except (ValueError, AttributeError, TypeError):
             with self.lock:
                 self.invalid_packets += 1
@@ -452,24 +569,52 @@ class FlowCollector:
                 flow = self.flows.pop(key)
                 self._finalize_flow(flow)
 
-    def flush(self) -> list[dict[str, Any]]:
-        with self.lock:
-            for flow in self.flows.values():
-                self._finalize_flow(flow)
+    def _flush_locked(
+        self,
+    ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+        for flow in self.flows.values():
+            self._finalize_flow(flow)
 
-            self.flows.clear()
-            records = self.completed
-            self.completed = []
+        self.flows.clear()
+
+        records = self.completed
+        events = self.completed_events
+
+        self.completed = []
+        self.completed_events = []
+
+        return records, events
+
+    def flush(self) -> list[dict[str, Any]]:
+        """Finalize active flows and return flow records.
+
+        This preserves the original flow-only API. If packet-event collection
+        is enabled, this method discards the pending events. Use
+        flush_with_events() when both outputs are required.
+        """
+        with self.lock:
+            records, _events = self._flush_locked()
 
         return records
+
+    def flush_with_events(
+        self,
+    ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+        """Finalize active flows and return flow records and packet events."""
+        with self.lock:
+            return self._flush_locked()
 
     def stats(self) -> dict[str, Any]:
         with self.lock:
             return {
                 "exported_flows": self.exported_flows,
-                "exported_by_label": dict(sorted(self.exported_by_label.items())),
+                "exported_by_label": dict(
+                    sorted(self.exported_by_label.items())
+                ),
                 "filtered_flows": self.filtered_flows,
-                "filtered_by_label": dict(sorted(self.filtered_by_label.items())),
+                "filtered_by_label": dict(
+                    sorted(self.filtered_by_label.items())
+                ),
                 "unmatched_packets": self.unmatched_packets,
                 "unmatched_endpoints": {
                     f"{device}:{proto}:{port}": count
@@ -596,14 +741,20 @@ def load_manifest(path: Path) -> list[ManifestEntry]:
     return entries
 
 
-def write_csv(path: Path, records: list[dict[str, Any]]) -> None:
+def write_csv(
+    path: Path,
+    records: list[dict[str, Any]],
+    fields: tuple[str, ...] | None = None,
+) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
 
-    fields = list(METADATA_FIELDS + FEATURE_FIELDS)
+    fieldnames = list(
+        fields if fields is not None else METADATA_FIELDS + FEATURE_FIELDS
+    )
     write_header = not path.exists() or path.stat().st_size == 0
 
     with path.open("a", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer = csv.DictWriter(handle, fieldnames=fieldnames)
 
         if write_header:
             writer.writeheader()
@@ -611,15 +762,29 @@ def write_csv(path: Path, records: list[dict[str, Any]]) -> None:
         writer.writerows(records)
 
 
+def write_packet_events_csv(
+    path: Path,
+    events: list[dict[str, Any]],
+) -> None:
+    """Write packet-level metadata without addresses, ports, or payloads."""
+    write_csv(path, events, fields=PACKET_EVENT_FIELDS)
+
+
 def capture(
     collector: FlowCollector,
     duration_s: float,
     output: Path,
     stats_output: Path | None = None,
+    packet_events_output: Path | None = None,
 ) -> dict[str, Any]:
-    """Capture packet headers on all device-facing interfaces until duration or signal."""
+    """Capture packet headers until duration expires or a signal is received."""
     if duration_s <= 0:
         raise ValueError("duration_s must be positive")
+
+    if packet_events_output is not None and not collector.collect_packet_events:
+        raise ValueError(
+            "Packet-event output requires collect_packet_events=True"
+        )
 
     stop_requested = threading.Event()
 
@@ -631,54 +796,92 @@ def capture(
 
     selector = selectors.DefaultSelector()
     sockets: list[socket.socket] = []
+
     eth_p_all = socket.htons(0x0003)
 
     try:
         for iface in INTERFACES:
-            sock = socket.socket(socket.AF_PACKET, socket.SOCK_RAW, eth_p_all)
-            sock.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 2 * 1024 * 1024)
+            sock = socket.socket(
+                socket.AF_PACKET,
+                socket.SOCK_RAW,
+                eth_p_all,
+            )
+            sock.setsockopt(
+                socket.SOL_SOCKET,
+                socket.SO_RCVBUF,
+                2 * 1024 * 1024,
+            )
             sock.bind((iface, 0x0003))
             sock.setblocking(False)
+
             sockets.append(sock)
-            selector.register(sock, selectors.EVENT_READ, data=iface)
+            selector.register(
+                sock,
+                selectors.EVENT_READ,
+                data=iface,
+            )
 
         deadline = time.monotonic() + duration_s
         next_expire = time.monotonic() + 0.5
 
         while not stop_requested.is_set():
             now_mono = time.monotonic()
+
             if now_mono >= deadline:
                 break
 
-            timeout = min(0.25, max(0.0, deadline - now_mono))
+            timeout = min(
+                0.25,
+                max(0.0, deadline - now_mono),
+            )
             events = selector.select(timeout=timeout)
+
             for key, _ in events:
                 sock = key.fileobj
                 iface = key.data
+
                 while True:
                     try:
-                        # Truncate to 128 bytes: Ethernet + IP + TCP/UDP headers only.
+                        # Capture only Ethernet, IP, and transport headers.
                         frame = sock.recv(128)
                     except BlockingIOError:
                         break
-                    collector.process_raw_ethernet(frame, iface, time.time())
+
+                    collector.process_raw_ethernet(
+                        frame,
+                        iface,
+                        time.time(),
+                    )
 
             now_mono = time.monotonic()
+
             if now_mono >= next_expire:
                 collector.expire(time.time())
                 next_expire = now_mono + 0.5
 
     finally:
         selector.close()
+
         for sock in sockets:
             sock.close()
 
-        write_csv(output, collector.flush())
+        if packet_events_output is not None:
+            flow_records, packet_events = collector.flush_with_events()
+            write_csv(output, flow_records)
+            write_packet_events_csv(
+                packet_events_output,
+                packet_events,
+            )
+        else:
+            write_csv(output, collector.flush())
 
     summary = collector.stats()
+
     if stats_output is not None:
         stats_output.parent.mkdir(parents=True, exist_ok=True)
-        stats_output.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+        stats_output.write_text(
+            json.dumps(summary, indent=2, sort_keys=True) + "\n"
+        )
 
     print(
         f"[FLOW COLLECTOR] exported={summary['exported_flows']} "
@@ -689,6 +892,7 @@ def capture(
         f"by_label={summary['exported_by_label']}",
         flush=True,
     )
+
     return summary
 
 
@@ -701,23 +905,35 @@ def main() -> None:
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument("--stats-output", type=Path, default=None)
+    parser.add_argument("--packet-events-output", type=Path, default=None)
     parser.add_argument(
         "--topology",
         type=Path,
         default=ROOT / "testbed" / "topology.env",
     )
+
     args = parser.parse_args()
 
     if args.duration <= 0:
         parser.error("--duration must be positive")
 
+    if args.idle_timeout <= 0:
+        parser.error("--idle-timeout must be positive")
+
     collector = FlowCollector(
         device_addresses=load_device_addresses(args.topology),
         manifest=load_manifest(args.manifest),
         idle_timeout_s=args.idle_timeout,
+        collect_packet_events=args.packet_events_output is not None,
     )
 
-    capture(collector, args.duration, args.output, stats_output=args.stats_output)
+    capture(
+        collector,
+        args.duration,
+        args.output,
+        stats_output=args.stats_output,
+        packet_events_output=args.packet_events_output,
+    )
 
 
 if __name__ == "__main__":

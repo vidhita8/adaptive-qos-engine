@@ -1,0 +1,69 @@
+{
+  "generator_config_id": "cfg-12-download-heavy-75m",
+  "seed": 112012,
+  "modem_rate": "75mbit",
+  "flows": [
+    {
+      "stream_id": "call-downmix",
+      "device_id": "call",
+      "protocol": "udp",
+      "server_port": 49916,
+      "label": "interactive"
+    },
+    {
+      "stream_id": "game-downmix",
+      "device_id": "game",
+      "protocol": "udp",
+      "server_port": 42845,
+      "label": "gaming"
+    },
+    {
+      "stream_id": "tv1-downmix",
+      "device_id": "tv1",
+      "protocol": "tcp",
+      "server_port": 35658,
+      "label": "streaming"
+    },
+    {
+      "stream_id": "tv3-downmix",
+      "device_id": "tv3",
+      "protocol": "tcp",
+      "server_port": 59732,
+      "label": "streaming"
+    },
+    {
+      "stream_id": "laptop-stream-downmix",
+      "device_id": "laptop",
+      "protocol": "tcp",
+      "server_port": 44882,
+      "label": "streaming"
+    },
+    {
+      "stream_id": "bulk-down-heavy",
+      "device_id": "bulk",
+      "protocol": "tcp",
+      "server_port": 32169,
+      "label": "bulk",
+      "min_packets": 40,
+      "min_bytes": 32768
+    },
+    {
+      "stream_id": "laptop-down-secondary",
+      "device_id": "laptop",
+      "protocol": "tcp",
+      "server_port": 54751,
+      "label": "bulk",
+      "min_packets": 40,
+      "min_bytes": 32768
+    },
+    {
+      "stream_id": "laptop-up-light",
+      "device_id": "laptop",
+      "protocol": "tcp",
+      "server_port": 39089,
+      "label": "bulk",
+      "min_packets": 40,
+      "min_bytes": 32768
+    }
+  ]
+}

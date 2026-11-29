@@ -957,3 +957,515 @@ configs:
         rounds: 24
         round_duration_s: 1
         gap_s: 0.05
+
+  - config_id: cfg-11-severe-bottleneck-10m
+    seed: 111011
+    description: 10 Mbps severe bottleneck with low concurrency, mixed interactive traffic, small streaming chunks, and competing bulk transfers
+    modem_rate: 10mbit
+    capture_duration_s: 42.0
+    streams:
+      - id: call-low
+        device_id: call
+        label: interactive
+        kind: udp_dataset
+        rate: 25
+        duration_s: 1.8
+        sessions: 18
+        rounds: 9
+        pattern: regular
+        min_payload_bytes: 100
+        max_payload_bytes: 180
+      - id: game-low
+        device_id: game
+        label: gaming
+        kind: udp_dataset
+        rate: 40
+        duration_s: 1.8
+        sessions: 18
+        rounds: 9
+        pattern: bursty
+        burst_size: 3
+        intra_burst_gap_ms: 3.0
+        min_payload_bytes: 48
+        max_payload_bytes: 120
+      - id: tv1-low
+        device_id: tv1
+        label: streaming
+        kind: http_chunks
+        duration_s: 24.0
+        min_chunk_bytes: 30000
+        max_chunk_bytes: 90000
+        min_interval_s: 0.30
+        max_interval_s: 0.55
+      - id: laptop-stream-low
+        device_id: laptop
+        label: streaming
+        kind: http_chunks
+        duration_s: 24.0
+        min_chunk_bytes: 25000
+        max_chunk_bytes: 75000
+        min_interval_s: 0.28
+        max_interval_s: 0.50
+      - id: bulk-up-low
+        device_id: bulk
+        label: bulk
+        kind: iperf3_tcp
+        direction: upload
+        streams: 2
+        rounds: 20
+        round_duration_s: 1
+        gap_s: 0.05
+      - id: laptop-down-low
+        device_id: laptop
+        label: bulk
+        kind: iperf3_tcp
+        direction: download
+        streams: 2
+        rounds: 20
+        round_duration_s: 1
+        gap_s: 0.05
+
+  - config_id: cfg-12-download-heavy-75m
+    seed: 112012
+    description: 75 Mbps download-heavy asymmetric workload with multiple streaming clients and parallel download transfers
+    modem_rate: 75mbit
+    capture_duration_s: 42.0
+    streams:
+      - id: call-downmix
+        device_id: call
+        label: interactive
+        kind: udp_dataset
+        rate: 45
+        duration_s: 1.7
+        sessions: 24
+        rounds: 10
+        pattern: regular
+        min_payload_bytes: 120
+        max_payload_bytes: 200
+      - id: game-downmix
+        device_id: game
+        label: gaming
+        kind: udp_dataset
+        rate: 85
+        duration_s: 1.7
+        sessions: 28
+        rounds: 10
+        pattern: bursty
+        burst_size: 6
+        intra_burst_gap_ms: 1.5
+        min_payload_bytes: 60
+        max_payload_bytes: 220
+      - id: tv1-downmix
+        device_id: tv1
+        label: streaming
+        kind: http_chunks
+        duration_s: 30.0
+        min_chunk_bytes: 180000
+        max_chunk_bytes: 480000
+        min_interval_s: 0.16
+        max_interval_s: 0.28
+      - id: tv3-downmix
+        device_id: tv3
+        label: streaming
+        kind: http_chunks
+        duration_s: 30.0
+        min_chunk_bytes: 150000
+        max_chunk_bytes: 420000
+        min_interval_s: 0.17
+        max_interval_s: 0.30
+      - id: laptop-stream-downmix
+        device_id: laptop
+        label: streaming
+        kind: http_chunks
+        duration_s: 30.0
+        min_chunk_bytes: 100000
+        max_chunk_bytes: 300000
+        min_interval_s: 0.18
+        max_interval_s: 0.32
+      - id: bulk-down-heavy
+        device_id: bulk
+        label: bulk
+        kind: iperf3_tcp
+        direction: download
+        streams: 14
+        rounds: 24
+        round_duration_s: 1
+        gap_s: 0.05
+      - id: laptop-down-secondary
+        device_id: laptop
+        label: bulk
+        kind: iperf3_tcp
+        direction: download
+        streams: 8
+        rounds: 22
+        round_duration_s: 1
+        gap_s: 0.05
+      - id: laptop-up-light
+        device_id: laptop
+        label: bulk
+        kind: iperf3_tcp
+        direction: upload
+        streams: 2
+        rounds: 18
+        round_duration_s: 1
+        bitrate: 3M
+        gap_s: 0.05
+
+  - config_id: cfg-13-seven-device-150m
+    seed: 113013
+    description: 150 Mbps high-concurrency workload spanning all seven devices with multiple interactive, streaming, and bulk clients
+    modem_rate: 150mbit
+    capture_duration_s: 42.0
+    streams:
+      - id: call-primary
+        device_id: call
+        label: interactive
+        kind: udp_dataset
+        rate: 65
+        duration_s: 1.6
+        sessions: 30
+        rounds: 11
+        pattern: regular
+        min_payload_bytes: 120
+        max_payload_bytes: 220
+      - id: laptop-call-secondary
+        device_id: laptop
+        label: interactive
+        kind: udp_dataset
+        rate: 55
+        duration_s: 1.6
+        sessions: 25
+        rounds: 10
+        pattern: regular
+        min_payload_bytes: 100
+        max_payload_bytes: 180
+      - id: game-primary
+        device_id: game
+        label: gaming
+        kind: udp_dataset
+        rate: 90
+        duration_s: 1.6
+        sessions: 30
+        rounds: 11
+        pattern: bursty
+        burst_size: 6
+        intra_burst_gap_ms: 1.5
+        min_payload_bytes: 64
+        max_payload_bytes: 240
+      - id: laptop-game-secondary
+        device_id: laptop
+        label: gaming
+        kind: udp_dataset
+        rate: 70
+        duration_s: 1.6
+        sessions: 25
+        rounds: 10
+        pattern: bursty
+        burst_size: 4
+        intra_burst_gap_ms: 2.0
+        min_payload_bytes: 56
+        max_payload_bytes: 180
+      - id: tv1-high
+        device_id: tv1
+        label: streaming
+        kind: http_chunks
+        duration_s: 30.0
+        min_chunk_bytes: 220000
+        max_chunk_bytes: 520000
+        min_interval_s: 0.15
+        max_interval_s: 0.28
+      - id: tv2-high
+        device_id: tv2
+        label: streaming
+        kind: http_chunks
+        duration_s: 30.0
+        min_chunk_bytes: 180000
+        max_chunk_bytes: 450000
+        min_interval_s: 0.17
+        max_interval_s: 0.30
+      - id: tv3-high
+        device_id: tv3
+        label: streaming
+        kind: http_chunks
+        duration_s: 30.0
+        min_chunk_bytes: 160000
+        max_chunk_bytes: 400000
+        min_interval_s: 0.16
+        max_interval_s: 0.29
+      - id: laptop-stream-high
+        device_id: laptop
+        label: streaming
+        kind: http_chunks
+        duration_s: 30.0
+        min_chunk_bytes: 130000
+        max_chunk_bytes: 360000
+        min_interval_s: 0.16
+        max_interval_s: 0.30
+      - id: bulk-up-high
+        device_id: bulk
+        label: bulk
+        kind: iperf3_tcp
+        direction: upload
+        streams: 12
+        rounds: 24
+        round_duration_s: 1
+        bitrate: 8M
+        gap_s: 0.05
+      - id: tv2-bulk-down
+        device_id: tv2
+        label: bulk
+        kind: iperf3_tcp
+        direction: download
+        streams: 10
+        rounds: 22
+        round_duration_s: 1
+        bitrate: 8M
+        gap_s: 0.05
+      - id: laptop-bulk-down
+        device_id: laptop
+        label: bulk
+        kind: iperf3_tcp
+        direction: download
+        streams: 6
+        rounds: 22
+        round_duration_s: 1
+        bitrate: 6M
+        gap_s: 0.05
+
+  - config_id: cfg-14-bursty-30m
+    seed: 114014
+    description: 30 Mbps burst-dominated interactive workload with multiple gaming clients and bidirectional bulk competition
+    modem_rate: 30mbit
+    capture_duration_s: 42.0
+    streams:
+      - id: call-bursty
+        device_id: call
+        label: interactive
+        kind: udp_dataset
+        rate: 80
+        duration_s: 1.5
+        sessions: 28
+        rounds: 11
+        pattern: regular
+        min_payload_bytes: 100
+        max_payload_bytes: 220
+      - id: laptop-call-bursty
+        device_id: laptop
+        label: interactive
+        kind: udp_dataset
+        rate: 65
+        duration_s: 1.5
+        sessions: 24
+        rounds: 10
+        pattern: regular
+        min_payload_bytes: 90
+        max_payload_bytes: 180
+      - id: game-bursty
+        device_id: game
+        label: gaming
+        kind: udp_dataset
+        rate: 110
+        duration_s: 1.5
+        sessions: 30
+        rounds: 11
+        pattern: bursty
+        burst_size: 8
+        intra_burst_gap_ms: 1.0
+        min_payload_bytes: 48
+        max_payload_bytes: 240
+      - id: laptop-game-bursty
+        device_id: laptop
+        label: gaming
+        kind: udp_dataset
+        rate: 90
+        duration_s: 1.5
+        sessions: 25
+        rounds: 10
+        pattern: bursty
+        burst_size: 7
+        intra_burst_gap_ms: 1.0
+        min_payload_bytes: 56
+        max_payload_bytes: 200
+      - id: tv1-bursty
+        device_id: tv1
+        label: streaming
+        kind: http_chunks
+        duration_s: 26.0
+        min_chunk_bytes: 70000
+        max_chunk_bytes: 180000
+        min_interval_s: 0.22
+        max_interval_s: 0.40
+      - id: bulk-up-bursty
+        device_id: bulk
+        label: bulk
+        kind: iperf3_tcp
+        direction: upload
+        streams: 6
+        rounds: 24
+        round_duration_s: 1
+        gap_s: 0.05
+      - id: laptop-down-bursty
+        device_id: laptop
+        label: bulk
+        kind: iperf3_tcp
+        direction: download
+        streams: 6
+        rounds: 24
+        round_duration_s: 1
+        gap_s: 0.05
+
+  - config_id: cfg-15-high-capacity-200m
+    seed: 115015
+    description: 200 Mbps high-capacity workload with low stream concurrency, larger streaming chunks, and single-stream versus multi-stream bulk
+    modem_rate: 200mbit
+    capture_duration_s: 42.0
+    streams:
+      - id: call-high-capacity
+        device_id: call
+        label: interactive
+        kind: udp_dataset
+        rate: 35
+        duration_s: 2.0
+        sessions: 20
+        rounds: 9
+        pattern: regular
+        min_payload_bytes: 160
+        max_payload_bytes: 240
+      - id: game-high-capacity
+        device_id: game
+        label: gaming
+        kind: udp_dataset
+        rate: 45
+        duration_s: 2.0
+        sessions: 20
+        rounds: 9
+        pattern: bursty
+        burst_size: 3
+        intra_burst_gap_ms: 4.0
+        min_payload_bytes: 80
+        max_payload_bytes: 280
+      - id: tv1-high-capacity
+        device_id: tv1
+        label: streaming
+        kind: http_chunks
+        duration_s: 28.0
+        min_chunk_bytes: 300000
+        max_chunk_bytes: 750000
+        min_interval_s: 0.25
+        max_interval_s: 0.45
+      - id: laptop-stream-high-capacity
+        device_id: laptop
+        label: streaming
+        kind: http_chunks
+        duration_s: 28.0
+        min_chunk_bytes: 250000
+        max_chunk_bytes: 650000
+        min_interval_s: 0.24
+        max_interval_s: 0.42
+      - id: bulk-single-high-capacity
+        device_id: bulk
+        label: bulk
+        kind: iperf3_tcp
+        direction: upload
+        streams: 1
+        rounds: 20
+        round_duration_s: 1
+        bitrate: 20M
+        gap_s: 0.05
+      - id: laptop-bulk-many-high-capacity
+        device_id: laptop
+        label: bulk
+        kind: iperf3_tcp
+        direction: download
+        streams: 16
+        rounds: 22
+        round_duration_s: 1
+        bitrate: 12M
+        gap_s: 0.05
+
+  - config_id: cfg-16-stream-upload-75m
+    seed: 116016
+    description: 75 Mbps streaming and upload-heavy workload with multiple streaming devices, moderate gaming, and parallel upload competition
+    modem_rate: 75mbit
+    capture_duration_s: 42.0
+    streams:
+      - id: call-upload-mix
+        device_id: call
+        label: interactive
+        kind: udp_dataset
+        rate: 50
+        duration_s: 1.8
+        sessions: 24
+        rounds: 10
+        pattern: regular
+        min_payload_bytes: 110
+        max_payload_bytes: 190
+      - id: game-upload-mix
+        device_id: game
+        label: gaming
+        kind: udp_dataset
+        rate: 70
+        duration_s: 1.8
+        sessions: 26
+        rounds: 10
+        pattern: bursty
+        burst_size: 5
+        intra_burst_gap_ms: 2.0
+        min_payload_bytes: 56
+        max_payload_bytes: 210
+      - id: tv1-upload-mix
+        device_id: tv1
+        label: streaming
+        kind: http_chunks
+        duration_s: 32.0
+        min_chunk_bytes: 150000
+        max_chunk_bytes: 400000
+        min_interval_s: 0.18
+        max_interval_s: 0.30
+      - id: tv2-upload-mix
+        device_id: tv2
+        label: streaming
+        kind: http_chunks
+        duration_s: 32.0
+        min_chunk_bytes: 130000
+        max_chunk_bytes: 360000
+        min_interval_s: 0.18
+        max_interval_s: 0.32
+      - id: tv3-upload-mix
+        device_id: tv3
+        label: streaming
+        kind: http_chunks
+        duration_s: 32.0
+        min_chunk_bytes: 110000
+        max_chunk_bytes: 300000
+        min_interval_s: 0.17
+        max_interval_s: 0.29
+      - id: bulk-up-primary
+        device_id: bulk
+        label: bulk
+        kind: iperf3_tcp
+        direction: upload
+        streams: 12
+        rounds: 24
+        round_duration_s: 1
+        gap_s: 0.05
+      - id: laptop-up-secondary
+        device_id: laptop
+        label: bulk
+        kind: iperf3_tcp
+        direction: upload
+        streams: 8
+        rounds: 22
+        round_duration_s: 1
+        bitrate: 8M
+        gap_s: 0.05
+      - id: laptop-down-secondary
+        device_id: laptop
+        label: bulk
+        kind: iperf3_tcp
+        direction: download
+        streams: 2
+        rounds: 18
+        round_duration_s: 1
+        bitrate: 4M
+        gap_s: 0.05

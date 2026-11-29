@@ -1,0 +1,53 @@
+{
+  "generator_config_id": "cfg-11-severe-bottleneck-10m",
+  "seed": 111011,
+  "modem_rate": "10mbit",
+  "flows": [
+    {
+      "stream_id": "call-low",
+      "device_id": "call",
+      "protocol": "udp",
+      "server_port": 38003,
+      "label": "interactive"
+    },
+    {
+      "stream_id": "game-low",
+      "device_id": "game",
+      "protocol": "udp",
+      "server_port": 48159,
+      "label": "gaming"
+    },
+    {
+      "stream_id": "tv1-low",
+      "device_id": "tv1",
+      "protocol": "tcp",
+      "server_port": 38543,
+      "label": "streaming"
+    },
+    {
+      "stream_id": "laptop-stream-low",
+      "device_id": "laptop",
+      "protocol": "tcp",
+      "server_port": 34424,
+      "label": "streaming"
+    },
+    {
+      "stream_id": "bulk-up-low",
+      "device_id": "bulk",
+      "protocol": "tcp",
+      "server_port": 57091,
+      "label": "bulk",
+      "min_packets": 40,
+      "min_bytes": 32768
+    },
+    {
+      "stream_id": "laptop-down-low",
+      "device_id": "laptop",
+      "protocol": "tcp",
+      "server_port": 40481,
+      "label": "bulk",
+      "min_packets": 40,
+      "min_bytes": 32768
+    }
+  ]
+}

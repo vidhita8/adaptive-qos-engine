@@ -1,0 +1,53 @@
+{
+  "generator_config_id": "cfg-15-high-capacity-200m",
+  "seed": 115015,
+  "modem_rate": "200mbit",
+  "flows": [
+    {
+      "stream_id": "call-high-capacity",
+      "device_id": "call",
+      "protocol": "udp",
+      "server_port": 49914,
+      "label": "interactive"
+    },
+    {
+      "stream_id": "game-high-capacity",
+      "device_id": "game",
+      "protocol": "udp",
+      "server_port": 42862,
+      "label": "gaming"
+    },
+    {
+      "stream_id": "tv1-high-capacity",
+      "device_id": "tv1",
+      "protocol": "tcp",
+      "server_port": 34309,
+      "label": "streaming"
+    },
+    {
+      "stream_id": "laptop-stream-high-capacity",
+      "device_id": "laptop",
+      "protocol": "tcp",
+      "server_port": 51154,
+      "label": "streaming"
+    },
+    {
+      "stream_id": "bulk-single-high-capacity",
+      "device_id": "bulk",
+      "protocol": "tcp",
+      "server_port": 48406,
+      "label": "bulk",
+      "min_packets": 40,
+      "min_bytes": 32768
+    },
+    {
+      "stream_id": "laptop-bulk-many-high-capacity",
+      "device_id": "laptop",
+      "protocol": "tcp",
+      "server_port": 37345,
+      "label": "bulk",
+      "min_packets": 40,
+      "min_bytes": 32768
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "generator_config_id": "cfg-14-bursty-30m",
+  "seed": 114014,
+  "modem_rate": "30mbit",
+  "flows": [
+    {
+      "stream_id": "call-bursty",
+      "device_id": "call",
+      "protocol": "udp",
+      "server_port": 57257,
+      "label": "interactive"
+    },
+    {
+      "stream_id": "laptop-call-bursty",
+      "device_id": "laptop",
+      "protocol": "udp",
+      "server_port": 53936,
+      "label": "interactive"
+    },
+    {
+      "stream_id": "game-bursty",
+      "device_id": "game",
+      "protocol": "udp",
+      "server_port": 41825,
+      "label": "gaming"
+    },
+    {
+      "stream_id": "laptop-game-bursty",
+      "device_id": "laptop",
+      "protocol": "udp",
+      "server_port": 41687,
+      "label": "gaming"
+    },
+    {
+      "stream_id": "tv1-bursty",
+      "device_id": "tv1",
+      "protocol": "tcp",
+      "server_port": 41604,
+      "label": "streaming"
+    },
+    {
+      "stream_id": "bulk-up-bursty",
+      "device_id": "bulk",
+      "protocol": "tcp",
+      "server_port": 56010,
+      "label": "bulk",
+      "min_packets": 40,
+      "min_bytes": 32768
+    },
+    {
+      "stream_id": "laptop-down-bursty",
+      "device_id": "laptop",
+      "protocol": "tcp",
+      "server_port": 34942,
+      "label": "bulk",
+      "min_packets": 40,
+      "min_bytes": 32768
+    }
+  ]
+}

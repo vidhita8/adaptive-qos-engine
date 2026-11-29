@@ -1,0 +1,90 @@
+{
+  "generator_config_id": "cfg-13-seven-device-150m",
+  "seed": 113013,
+  "modem_rate": "150mbit",
+  "flows": [
+    {
+      "stream_id": "call-primary",
+      "device_id": "call",
+      "protocol": "udp",
+      "server_port": 44427,
+      "label": "interactive"
+    },
+    {
+      "stream_id": "laptop-call-secondary",
+      "device_id": "laptop",
+      "protocol": "udp",
+      "server_port": 51479,
+      "label": "interactive"
+    },
+    {
+      "stream_id": "game-primary",
+      "device_id": "game",
+      "protocol": "udp",
+      "server_port": 40681,
+      "label": "gaming"
+    },
+    {
+      "stream_id": "laptop-game-secondary",
+      "device_id": "laptop",
+      "protocol": "udp",
+      "server_port": 57453,
+      "label": "gaming"
+    },
+    {
+      "stream_id": "tv1-high",
+      "device_id": "tv1",
+      "protocol": "tcp",
+      "server_port": 36463,
+      "label": "streaming"
+    },
+    {
+      "stream_id": "tv2-high",
+      "device_id": "tv2",
+      "protocol": "tcp",
+      "server_port": 38943,
+      "label": "streaming"
+    },
+    {
+      "stream_id": "tv3-high",
+      "device_id": "tv3",
+      "protocol": "tcp",
+      "server_port": 44997,
+      "label": "streaming"
+    },
+    {
+      "stream_id": "laptop-stream-high",
+      "device_id": "laptop",
+      "protocol": "tcp",
+      "server_port": 52883,
+      "label": "streaming"
+    },
+    {
+      "stream_id": "bulk-up-high",
+      "device_id": "bulk",
+      "protocol": "tcp",
+      "server_port": 53148,
+      "label": "bulk",
+      "min_packets": 40,
+      "min_bytes": 32768
+    },
+    {
+      "stream_id": "tv2-bulk-down",
+      "device_id": "tv2",
+      "protocol": "tcp",
+      "server_port": 32962,
+      "label": "bulk",
+      "min_packets": 40,
+      "min_bytes": 32768
+    },
+    {
+      "stream_id": "laptop-bulk-down",
+      "device_id": "laptop",
+      "protocol": "tcp",
+      "server_port": 31024,
+      "label": "bulk",
+      "min_packets": 40,
+      "min_bytes": 32768
+    }
+  ]
+}
