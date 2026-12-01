@@ -290,4 +290,60 @@ A correction references a prediction and contains:
 
 - Corrected label.
 - Corrector.
-- Scope: this flow
+- Scope: this flow only, or a device-and-class rule.
+
+### Correction events
+
+Correction status changes are recorded as append-only events:
+
+- Pending.
+- Approved.
+- Rejected.
+- Applied.
+
+Invalid status transitions must be rejected.
+
+### Runtime overrides
+
+Runtime overrides must have an explicit scope and expiry. They must remain visible in the audit trail and must not silently modify model predictions.
+
+### Training feedback
+
+Only approved corrections may be exported into a new versioned dataset.
+
+Exports must:
+
+- Use `source=correction`.
+- Include a manifest.
+- Preserve the original prediction and correction references.
+- Exclude every correction originating from frozen test configurations.
+
+Live flows must use fresh `live-*` identifiers.
+
+Later model versions must be validated on fresh configurations rather than repeatedly reusing the original frozen test set.
+
+## 13. Reproducibility
+
+Provide a `make ml` target that reproduces the audit, development experiments, final evaluation, reports, and packaging using fixed seeds and the committed split definition.
+
+The scikit-learn dependency must be pinned.
+
+Record dataset identity, split hash, random seeds, dependency versions, and generated artifact locations.
+
+## 14. Completion criteria
+
+Step 6 is complete only when:
+
+1. This protocol was committed before training.
+2. The dataset audit and allocation decision are documented.
+3. Frozen splits and test-access logging are implemented.
+4. Group-disjointness and no-lookahead tests pass.
+5. Both baselines and both learned models are evaluated.
+6. Calibration and unknown-threshold selection are reported honestly.
+7. Early-classification curves are generated from packet-level data.
+8. Final evaluation includes per-configuration results and uncertainty.
+9. Inference cost and model packaging are measured.
+10. The correction store and export safeguards are tested.
+11. `make ml` reproduces the documented results.
+
+Only results produced by the committed, reproducible workflow may be used for project or résumé performance claims.

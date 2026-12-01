@@ -1,0 +1,898 @@
+
+schema_version: 1
+name: broadband-dataset-v2
+description: >
+  Expanded synthetic mixed-home-broadband dataset designed for flow
+  classification. Includes high-volume independent UDP and TCP interactive
+  and gaming sessions, repeated HTTP streaming connections, UDP chunk
+  streaming, and parallel TCP and UDP bulk transfers. Device assignments,
+  transport types, network capacities, and workload patterns vary across
+  independent configurations. This dataset is synthetic and is kept
+  separate from the authentic controlled-testbed v1 baseline.
+
+idle_timeout_s: 5.0
+
+port_range:
+  min_port: 30000
+  max_port: 59999
+
+configs:
+  - config_id: v2-cfg-01-home-mix-100m
+    seed: 201
+    description: UDP interactive, TCP gaming, repeated HTTP streaming, TCP bulk.
+    modem_rate: 100mbit
+    capture_duration_s: 42
+    streams:
+      - id: interactive-udp-call
+        device_id: call
+        label: interactive
+        kind: udp_dataset
+        rate: 30
+        duration_s: 36
+        sessions: 12
+        rounds: 12
+        pattern: regular
+        min_payload_bytes: 100
+        max_payload_bytes: 220
+
+      - id: gaming-tcp-game
+        device_id: tv1
+        label: gaming
+        kind: tcp_messages
+        rate: 25
+        duration_s: 36
+        sessions: 12
+        rounds: 12
+        pattern: bursty
+        burst_size: 5
+        intra_burst_gap_ms: 2
+        min_payload_bytes: 64
+        max_payload_bytes: 180
+
+      - id: streaming-http-tv1-a
+        device_id: tv3
+        label: streaming
+        kind: http_chunks
+        duration_s: 36
+        min_chunk_bytes: 32768
+        max_chunk_bytes: 65536
+        min_interval_s: 0.25
+        max_interval_s: 0.4
+
+      - id: streaming-http-tv1-b
+        device_id: tv2
+        label: streaming
+        kind: http_chunks
+        duration_s: 36
+        min_chunk_bytes: 32768
+        max_chunk_bytes: 65536
+        min_interval_s: 0.25
+        max_interval_s: 0.4
+
+      - id: bulk-tcp-upload
+        device_id: laptop
+        label: bulk
+        kind: iperf3_tcp
+        direction: upload
+        streams: 16
+        rounds: 16
+        round_duration_s: 2
+
+  - config_id: v2-cfg-02-home-mix-75m
+    seed: 202
+    description: TCP interactive, UDP gaming, UDP chunk streaming, UDP bulk.
+    modem_rate: 75mbit
+    capture_duration_s: 42
+    streams:
+      - id: interactive-tcp-call
+        device_id: game
+        label: interactive
+        kind: tcp_messages
+        rate: 35
+        duration_s: 36
+        sessions: 12
+        rounds: 12
+        pattern: regular
+        min_payload_bytes: 80
+        max_payload_bytes: 256
+
+      - id: gaming-udp-game
+        device_id: tv2
+        label: gaming
+        kind: udp_dataset
+        rate: 45
+        duration_s: 36
+        sessions: 12
+        rounds: 12
+        pattern: bursty
+        burst_size: 5
+        intra_burst_gap_ms: 1
+        min_payload_bytes: 80
+        max_payload_bytes: 180
+
+      - id: streaming-udp-tv2
+        device_id: bulk
+        label: streaming
+        kind: udp_chunks
+        duration_s: 36
+        chunk_bytes: 524288
+        chunk_interval_s: 2.0
+        datagram_payload_bytes: 1200
+
+      - id: bulk-udp-upload
+        device_id: call
+        label: bulk
+        kind: udp_chunks
+        duration_s: 36
+        rate_mbps: 15
+        datagram_payload_bytes: 1200
+
+  - config_id: v2-cfg-03-home-mix-150m
+    seed: 203
+    description: UDP interactive, TCP gaming, repeated HTTP streaming, UDP bulk.
+    modem_rate: 150mbit
+    capture_duration_s: 42
+    streams:
+      - id: interactive-udp-laptop
+        device_id: tv1
+        label: interactive
+        kind: udp_dataset
+        rate: 40
+        duration_s: 36
+        sessions: 12
+        rounds: 12
+        pattern: bursty
+        burst_size: 4
+        intra_burst_gap_ms: 2
+        min_payload_bytes: 100
+        max_payload_bytes: 256
+
+      - id: gaming-tcp-laptop
+        device_id: tv3
+        label: gaming
+        kind: tcp_messages
+        rate: 30
+        duration_s: 36
+        sessions: 12
+        rounds: 12
+        pattern: regular
+        min_payload_bytes: 64
+        max_payload_bytes: 192
+
+      - id: streaming-http-tv3-a
+        device_id: laptop
+        label: streaming
+        kind: http_chunks
+        duration_s: 36
+        min_chunk_bytes: 32768
+        max_chunk_bytes: 65536
+        min_interval_s: 0.25
+        max_interval_s: 0.4
+
+      - id: streaming-http-tv3-b
+        device_id: call
+        label: streaming
+        kind: http_chunks
+        duration_s: 36
+        min_chunk_bytes: 32768
+        max_chunk_bytes: 65536
+        min_interval_s: 0.25
+        max_interval_s: 0.4
+
+      - id: bulk-udp-download
+        device_id: game
+        label: bulk
+        kind: udp_chunks
+        duration_s: 36
+        rate_mbps: 25
+        datagram_payload_bytes: 1200
+
+  - config_id: v2-cfg-04-home-mix-50m
+    seed: 204
+    description: TCP interactive, UDP gaming, UDP streaming, TCP bulk download.
+    modem_rate: 50mbit
+    capture_duration_s: 42
+    streams:
+      - id: interactive-tcp-laptop
+        device_id: tv2
+        label: interactive
+        kind: tcp_messages
+        rate: 20
+        duration_s: 36
+        sessions: 12
+        rounds: 12
+        pattern: bursty
+        burst_size: 4
+        intra_burst_gap_ms: 3
+        min_payload_bytes: 64
+        max_payload_bytes: 192
+
+      - id: gaming-udp-game
+        device_id: bulk
+        label: gaming
+        kind: udp_dataset
+        rate: 35
+        duration_s: 36
+        sessions: 12
+        rounds: 12
+        pattern: regular
+        min_payload_bytes: 96
+        max_payload_bytes: 200
+
+      - id: streaming-udp-tv1
+        device_id: call
+        label: streaming
+        kind: udp_chunks
+        duration_s: 36
+        chunk_bytes: 786432
+        chunk_interval_s: 2.5
+        datagram_payload_bytes: 1200
+
+      - id: bulk-tcp-download
+        device_id: tv1
+        label: bulk
+        kind: iperf3_tcp
+        direction: download
+        streams: 16
+        rounds: 16
+        round_duration_s: 2
+
+  - config_id: v2-cfg-05-home-mix-200m
+    seed: 205
+    description: TCP interactive and gaming, repeated HTTP streaming, TCP bulk.
+    modem_rate: 200mbit
+    capture_duration_s: 42
+    streams:
+      - id: interactive-tcp-call
+        device_id: tv3
+        label: interactive
+        kind: tcp_messages
+        rate: 45
+        duration_s: 36
+        sessions: 12
+        rounds: 12
+        pattern: regular
+        min_payload_bytes: 64
+        max_payload_bytes: 256
+
+      - id: gaming-tcp-game
+        device_id: laptop
+        label: gaming
+        kind: tcp_messages
+        rate: 35
+        duration_s: 36
+        sessions: 12
+        rounds: 12
+        pattern: bursty
+        burst_size: 5
+        intra_burst_gap_ms: 2
+        min_payload_bytes: 64
+        max_payload_bytes: 160
+
+      - id: streaming-http-laptop-a
+        device_id: game
+        label: streaming
+        kind: http_chunks
+        duration_s: 36
+        min_chunk_bytes: 32768
+        max_chunk_bytes: 65536
+        min_interval_s: 0.25
+        max_interval_s: 0.4
+
+      - id: streaming-http-laptop-b
+        device_id: call
+        label: streaming
+        kind: http_chunks
+        duration_s: 36
+        min_chunk_bytes: 32768
+        max_chunk_bytes: 65536
+        min_interval_s: 0.25
+        max_interval_s: 0.4
+
+      - id: bulk-tcp-upload
+        device_id: tv2
+        label: bulk
+        kind: iperf3_tcp
+        direction: upload
+        streams: 16
+        rounds: 16
+        round_duration_s: 2
+
+  - config_id: v2-cfg-06-home-mix-25m
+    seed: 206
+    description: Constrained broadband with UDP interactive, gaming, streaming, and bulk.
+    modem_rate: 25mbit
+    capture_duration_s: 42
+    streams:
+      - id: interactive-udp-call
+        device_id: bulk
+        label: interactive
+        kind: udp_dataset
+        rate: 25
+        duration_s: 36
+        sessions: 12
+        rounds: 12
+        pattern: regular
+        min_payload_bytes: 120
+        max_payload_bytes: 240
+
+      - id: gaming-udp-game
+        device_id: call
+        label: gaming
+        kind: udp_dataset
+        rate: 50
+        duration_s: 36
+        sessions: 12
+        rounds: 12
+        pattern: bursty
+        burst_size: 5
+        intra_burst_gap_ms: 1
+        min_payload_bytes: 80
+        max_payload_bytes: 160
+
+      - id: streaming-udp-tv2
+        device_id: tv1
+        label: streaming
+        kind: udp_chunks
+        duration_s: 36
+        chunk_bytes: 262144
+        chunk_interval_s: 1.5
+        datagram_payload_bytes: 1200
+
+      - id: bulk-udp-upload
+        device_id: tv3
+        label: bulk
+        kind: udp_chunks
+        duration_s: 36
+        rate_mbps: 20
+        datagram_payload_bytes: 1200
+
+  - config_id: v2-cfg-07-home-mix-100m
+    seed: 207
+    description: TCP interactive, UDP gaming, repeated HTTP streaming, UDP bulk.
+    modem_rate: 100mbit
+    capture_duration_s: 42
+    streams:
+      - id: interactive-tcp-laptop
+        device_id: laptop
+        label: interactive
+        kind: tcp_messages
+        rate: 30
+        duration_s: 36
+        sessions: 12
+        rounds: 12
+        pattern: bursty
+        burst_size: 5
+        intra_burst_gap_ms: 2
+        min_payload_bytes: 64
+        max_payload_bytes: 256
+
+      - id: gaming-udp-game
+        device_id: game
+        label: gaming
+        kind: udp_dataset
+        rate: 40
+        duration_s: 36
+        sessions: 12
+        rounds: 12
+        pattern: regular
+        min_payload_bytes: 80
+        max_payload_bytes: 180
+
+      - id: streaming-http-tv1-a
+        device_id: tv2
+        label: streaming
+        kind: http_chunks
+        duration_s: 36
+        min_chunk_bytes: 32768
+        max_chunk_bytes: 65536
+        min_interval_s: 0.25
+        max_interval_s: 0.4
+
+      - id: streaming-http-tv1-b
+        device_id: call
+        label: streaming
+        kind: http_chunks
+        duration_s: 36
+        min_chunk_bytes: 32768
+        max_chunk_bytes: 65536
+        min_interval_s: 0.25
+        max_interval_s: 0.4
+
+      - id: bulk-udp-download
+        device_id: bulk
+        label: bulk
+        kind: udp_chunks
+        duration_s: 36
+        rate_mbps: 30
+        datagram_payload_bytes: 1200
+
+  - config_id: v2-cfg-08-home-mix-75m
+    seed: 208
+    description: UDP interactive, TCP gaming, UDP streaming, and TCP bulk.
+    modem_rate: 75mbit
+    capture_duration_s: 42
+    streams:
+      - id: interactive-udp-call
+        device_id: call
+        label: interactive
+        kind: udp_dataset
+        rate: 35
+        duration_s: 36
+        sessions: 12
+        rounds: 12
+        pattern: bursty
+        burst_size: 4
+        intra_burst_gap_ms: 2
+        min_payload_bytes: 96
+        max_payload_bytes: 220
+
+      - id: gaming-tcp-game
+        device_id: tv1
+        label: gaming
+        kind: tcp_messages
+        rate: 25
+        duration_s: 36
+        sessions: 12
+        rounds: 12
+        pattern: regular
+        min_payload_bytes: 64
+        max_payload_bytes: 192
+
+      - id: streaming-udp-tv3
+        device_id: tv3
+        label: streaming
+        kind: udp_chunks
+        duration_s: 36
+        chunk_bytes: 1048576
+        chunk_interval_s: 3.0
+        datagram_payload_bytes: 1200
+
+      - id: bulk-tcp-download
+        device_id: laptop
+        label: bulk
+        kind: iperf3_tcp
+        direction: download
+        streams: 16
+        rounds: 16
+        round_duration_s: 2
+
+  - config_id: v2-cfg-09-home-mix-125m
+    seed: 209
+    description: UDP interactive, TCP gaming, repeated HTTP streaming, TCP bulk.
+    modem_rate: 125mbit
+    capture_duration_s: 42
+    streams:
+      - id: interactive-udp-call
+        device_id: game
+        label: interactive
+        kind: udp_dataset
+        rate: 50
+        duration_s: 36
+        sessions: 12
+        rounds: 12
+        pattern: regular
+        min_payload_bytes: 100
+        max_payload_bytes: 240
+
+      - id: gaming-tcp-laptop
+        device_id: tv2
+        label: gaming
+        kind: tcp_messages
+        rate: 30
+        duration_s: 36
+        sessions: 12
+        rounds: 12
+        pattern: bursty
+        burst_size: 4
+        intra_burst_gap_ms: 2
+        min_payload_bytes: 64
+        max_payload_bytes: 192
+
+      - id: streaming-http-tv2-a
+        device_id: bulk
+        label: streaming
+        kind: http_chunks
+        duration_s: 36
+        min_chunk_bytes: 32768
+        max_chunk_bytes: 65536
+        min_interval_s: 0.25
+        max_interval_s: 0.4
+
+      - id: streaming-http-tv2-b
+        device_id: tv1
+        label: streaming
+        kind: http_chunks
+        duration_s: 36
+        min_chunk_bytes: 32768
+        max_chunk_bytes: 65536
+        min_interval_s: 0.25
+        max_interval_s: 0.4
+
+      - id: bulk-tcp-upload
+        device_id: call
+        label: bulk
+        kind: iperf3_tcp
+        direction: upload
+        streams: 16
+        rounds: 16
+        round_duration_s: 2
+
+  - config_id: v2-cfg-10-home-mix-40m
+    seed: 210
+    description: TCP interactive, UDP gaming, UDP streaming, and UDP bulk.
+    modem_rate: 40mbit
+    capture_duration_s: 42
+    streams:
+      - id: interactive-tcp-call
+        device_id: tv1
+        label: interactive
+        kind: tcp_messages
+        rate: 25
+        duration_s: 36
+        sessions: 12
+        rounds: 12
+        pattern: regular
+        min_payload_bytes: 64
+        max_payload_bytes: 192
+
+      - id: gaming-udp-game
+        device_id: tv3
+        label: gaming
+        kind: udp_dataset
+        rate: 45
+        duration_s: 36
+        sessions: 12
+        rounds: 12
+        pattern: bursty
+        burst_size: 5
+        intra_burst_gap_ms: 1
+        min_payload_bytes: 80
+        max_payload_bytes: 180
+
+      - id: streaming-udp-tv1
+        device_id: laptop
+        label: streaming
+        kind: udp_chunks
+        duration_s: 36
+        chunk_bytes: 524288
+        chunk_interval_s: 2.0
+        datagram_payload_bytes: 1200
+
+      - id: bulk-udp-upload
+        device_id: game
+        label: bulk
+        kind: udp_chunks
+        duration_s: 36
+        rate_mbps: 12
+        datagram_payload_bytes: 1200
+
+  - config_id: v2-cfg-11-home-mix-175m
+    seed: 211
+    description: UDP interactive, TCP gaming, repeated HTTP streaming, UDP bulk.
+    modem_rate: 175mbit
+    capture_duration_s: 42
+    streams:
+      - id: interactive-udp-laptop
+        device_id: tv2
+        label: interactive
+        kind: udp_dataset
+        rate: 45
+        duration_s: 36
+        sessions: 12
+        rounds: 12
+        pattern: bursty
+        burst_size: 5
+        intra_burst_gap_ms: 2
+        min_payload_bytes: 96
+        max_payload_bytes: 240
+
+      - id: gaming-tcp-game
+        device_id: bulk
+        label: gaming
+        kind: tcp_messages
+        rate: 35
+        duration_s: 36
+        sessions: 12
+        rounds: 12
+        pattern: regular
+        min_payload_bytes: 64
+        max_payload_bytes: 192
+
+      - id: streaming-http-tv3-a
+        device_id: call
+        label: streaming
+        kind: http_chunks
+        duration_s: 36
+        min_chunk_bytes: 32768
+        max_chunk_bytes: 65536
+        min_interval_s: 0.25
+        max_interval_s: 0.4
+
+      - id: streaming-http-tv3-b
+        device_id: tv3
+        label: streaming
+        kind: http_chunks
+        duration_s: 36
+        min_chunk_bytes: 32768
+        max_chunk_bytes: 65536
+        min_interval_s: 0.25
+        max_interval_s: 0.4
+
+      - id: bulk-udp-download
+        device_id: tv1
+        label: bulk
+        kind: udp_chunks
+        duration_s: 36
+        rate_mbps: 35
+        datagram_payload_bytes: 1200
+
+  - config_id: v2-cfg-12-home-mix-60m
+    seed: 212
+    description: TCP interactive, UDP gaming, UDP streaming, and TCP bulk download.
+    modem_rate: 60mbit
+    capture_duration_s: 42
+    streams:
+      - id: interactive-tcp-call
+        device_id: tv3
+        label: interactive
+        kind: tcp_messages
+        rate: 30
+        duration_s: 36
+        sessions: 12
+        rounds: 12
+        pattern: bursty
+        burst_size: 4
+        intra_burst_gap_ms: 2
+        min_payload_bytes: 64
+        max_payload_bytes: 256
+
+      - id: gaming-udp-game
+        device_id: laptop
+        label: gaming
+        kind: udp_dataset
+        rate: 35
+        duration_s: 36
+        sessions: 12
+        rounds: 12
+        pattern: regular
+        min_payload_bytes: 96
+        max_payload_bytes: 200
+
+      - id: streaming-udp-tv2
+        device_id: game
+        label: streaming
+        kind: udp_chunks
+        duration_s: 36
+        chunk_bytes: 1048576
+        chunk_interval_s: 3.0
+        datagram_payload_bytes: 1200
+
+      - id: bulk-tcp-download
+        device_id: tv2
+        label: bulk
+        kind: iperf3_tcp
+        direction: download
+        streams: 16
+        rounds: 16
+        round_duration_s: 2
+
+  - config_id: v2-cfg-13-home-mix-90m
+    seed: 213
+    description: TCP interactive and gaming, UDP streaming, and TCP bulk.
+    modem_rate: 90mbit
+    capture_duration_s: 42
+    streams:
+      - id: interactive-tcp-laptop
+        device_id: bulk
+        label: interactive
+        kind: tcp_messages
+        rate: 40
+        duration_s: 36
+        sessions: 12
+        rounds: 12
+        pattern: regular
+        min_payload_bytes: 64
+        max_payload_bytes: 256
+
+      - id: gaming-tcp-game
+        device_id: call
+        label: gaming
+        kind: tcp_messages
+        rate: 30
+        duration_s: 36
+        sessions: 12
+        rounds: 12
+        pattern: bursty
+        burst_size: 5
+        intra_burst_gap_ms: 2
+        min_payload_bytes: 64
+        max_payload_bytes: 160
+
+      - id: streaming-udp-tv1
+        device_id: tv1
+        label: streaming
+        kind: udp_chunks
+        duration_s: 36
+        chunk_bytes: 786432
+        chunk_interval_s: 2.5
+        datagram_payload_bytes: 1200
+
+      - id: bulk-tcp-upload
+        device_id: tv3
+        label: bulk
+        kind: iperf3_tcp
+        direction: upload
+        streams: 16
+        rounds: 16
+        round_duration_s: 2
+
+  - config_id: v2-cfg-14-home-mix-30m
+    seed: 214
+    description: Constrained mix with UDP interactive, UDP gaming, repeated HTTP streaming, and UDP bulk.
+    modem_rate: 30mbit
+    capture_duration_s: 42
+    streams:
+      - id: interactive-udp-call
+        device_id: laptop
+        label: interactive
+        kind: udp_dataset
+        rate: 25
+        duration_s: 36
+        sessions: 12
+        rounds: 12
+        pattern: regular
+        min_payload_bytes: 100
+        max_payload_bytes: 220
+
+      - id: gaming-udp-laptop
+        device_id: game
+        label: gaming
+        kind: udp_dataset
+        rate: 45
+        duration_s: 36
+        sessions: 12
+        rounds: 12
+        pattern: bursty
+        burst_size: 5
+        intra_burst_gap_ms: 1
+        min_payload_bytes: 80
+        max_payload_bytes: 180
+
+      - id: streaming-http-tv2-a
+        device_id: tv2
+        label: streaming
+        kind: http_chunks
+        duration_s: 36
+        min_chunk_bytes: 32768
+        max_chunk_bytes: 65536
+        min_interval_s: 0.25
+        max_interval_s: 0.4
+
+      - id: streaming-http-tv2-b
+        device_id: call
+        label: streaming
+        kind: http_chunks
+        duration_s: 36
+        min_chunk_bytes: 32768
+        max_chunk_bytes: 65536
+        min_interval_s: 0.25
+        max_interval_s: 0.4
+
+      - id: bulk-udp-upload
+        device_id: bulk
+        label: bulk
+        kind: udp_chunks
+        duration_s: 36
+        rate_mbps: 18
+        datagram_payload_bytes: 1200
+
+  - config_id: v2-cfg-15-home-mix-140m
+    seed: 215
+    description: TCP interactive and gaming, UDP streaming, and UDP bulk.
+    modem_rate: 140mbit
+    capture_duration_s: 42
+    streams:
+      - id: interactive-tcp-call
+        device_id: call
+        label: interactive
+        kind: tcp_messages
+        rate: 35
+        duration_s: 36
+        sessions: 12
+        rounds: 12
+        pattern: bursty
+        burst_size: 4
+        intra_burst_gap_ms: 2
+        min_payload_bytes: 64
+        max_payload_bytes: 256
+
+      - id: gaming-tcp-laptop
+        device_id: tv1
+        label: gaming
+        kind: tcp_messages
+        rate: 25
+        duration_s: 36
+        sessions: 12
+        rounds: 12
+        pattern: regular
+        min_payload_bytes: 64
+        max_payload_bytes: 192
+
+      - id: streaming-udp-tv3
+        device_id: tv3
+        label: streaming
+        kind: udp_chunks
+        duration_s: 36
+        chunk_bytes: 1572864
+        chunk_interval_s: 3.0
+        datagram_payload_bytes: 1200
+
+      - id: bulk-udp-download
+        device_id: laptop
+        label: bulk
+        kind: udp_chunks
+        duration_s: 36
+        rate_mbps: 28
+        datagram_payload_bytes: 1200
+
+  - config_id: v2-cfg-16-home-mix-80m
+    seed: 216
+    description: UDP interactive, TCP gaming, repeated HTTP streaming, and TCP bulk download.
+    modem_rate: 80mbit
+    capture_duration_s: 42
+    streams:
+      - id: interactive-udp-laptop
+        device_id: game
+        label: interactive
+        kind: udp_dataset
+        rate: 40
+        duration_s: 36
+        sessions: 12
+        rounds: 12
+        pattern: bursty
+        burst_size: 5
+        intra_burst_gap_ms: 2
+        min_payload_bytes: 96
+        max_payload_bytes: 240
+
+      - id: gaming-tcp-game
+        device_id: tv2
+        label: gaming
+        kind: tcp_messages
+        rate: 30
+        duration_s: 36
+        sessions: 12
+        rounds: 12
+        pattern: regular
+        min_payload_bytes: 64
+        max_payload_bytes: 192
+
+      - id: streaming-http-tv1-a
+        device_id: bulk
+        label: streaming
+        kind: http_chunks
+        duration_s: 36
+        min_chunk_bytes: 32768
+        max_chunk_bytes: 65536
+        min_interval_s: 0.25
+        max_interval_s: 0.4
+
+      - id: streaming-http-tv1-b
+        device_id: tv1
+        label: streaming
+        kind: http_chunks
+        duration_s: 36
+        min_chunk_bytes: 32768
+        max_chunk_bytes: 65536
+        min_interval_s: 0.25
+        max_interval_s: 0.4
+
+      - id: bulk-tcp-download
+        device_id: call
+        label: bulk
+        kind: iperf3_tcp
+        direction: download
+        streams: 16
+        rounds: 16
+        round_duration_s: 2

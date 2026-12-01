@@ -43,7 +43,6 @@ def rate_to_mbps(value: str) -> float:
         "gbit": 1000.0,
     }
 
-    # Match longer suffixes first: mbit must be checked before bit.
     for suffix in sorted(suffixes, key=len, reverse=True):
         if value.endswith(suffix):
             number = value[:-len(suffix)]
@@ -191,7 +190,6 @@ def config_feature_vector(
 
     features = _empty_feature_vector()
 
-    # Network characteristics.
     features["network"].update(
         {
             "modem_rate_mbps": rate_to_mbps(config.modem_rate),
@@ -201,7 +199,6 @@ def config_feature_vector(
 
     streams = config.streams
 
-    # Overall workload composition.
     composition = features["composition"]
     composition["stream_count"] = float(len(streams))
 
@@ -221,7 +218,6 @@ def config_feature_vector(
         [stream.device_id for stream in streams],
     )
 
-    # UDP interactive/gaming workloads.
     udp_streams = [
         stream
         for stream in streams
@@ -264,7 +260,6 @@ def config_feature_vector(
         ),
     )
 
-    # Persistent TCP message workloads.
     tcp_message_streams = [
         stream
         for stream in streams
@@ -309,7 +304,6 @@ def config_feature_vector(
         ),
     )
 
-    # HTTP streaming workloads.
     http_streams = [
         stream
         for stream in streams
@@ -338,7 +332,6 @@ def config_feature_vector(
         ),
     )
 
-    # UDP streaming and sustained UDP bulk workloads.
     udp_chunk_streams = [
         stream
         for stream in streams
@@ -374,7 +367,6 @@ def config_feature_vector(
         ),
     )
 
-    # iperf3 TCP bulk workloads.
     tcp_streams = [
         stream
         for stream in streams
@@ -409,7 +401,6 @@ def config_feature_vector(
         ),
     )
 
-    # Unspecified iperf3 bitrates are inapplicable, not zero.
     bitrate_values = [
         bitrate_to_mbps(stream.bitrate)
         for stream in tcp_streams
@@ -448,7 +439,9 @@ def _validate_feature_vectors(
                 if value is None:
                     continue
 
-                if not isinstance(value, (int, float)):
+                if isinstance(value, bool) or not isinstance(
+                    value, (int, float)
+                ):
                     raise ValueError(
                         f"Non-numeric feature {group}.{name}"
                     )
@@ -459,26 +452,21 @@ def _validate_feature_vectors(
                     )
 
 
-def gower_distance_matrix(
+def _prepare_feature_values(
     vectors: dict[str, dict[str, dict[str, float | None]]],
-) -> dict[str, dict[str, float]]:
-    """Calculate a mixed-feature Gower-style distance matrix.
+) -> tuple[
+    dict[tuple[str, str], dict[str, float]],
+    dict[tuple[str, str], float],
+    list[str],
+    int,
+]:
+    """Prepare varying features and their ranges for pairwise comparison.
 
-    Numeric features are range-normalized within their feature.
-    Missing category-count features are treated as zero.
-    Inapplicable numeric summaries (None) are excluded.
-
-    Features are averaged within their group, then groups are
-    averaged equally so larger groups cannot dominate the result.
+    Globally constant features are excluded. Category-count features that
+    are absent from a configuration are interpreted as zero.
     """
 
-    _validate_feature_vectors(vectors)
-
     config_ids = sorted(vectors)
-
-    if len(config_ids) == 1:
-        only_id = config_ids[0]
-        return {only_id: {only_id: 0.0}}
 
     group_names = sorted(
         {
@@ -488,10 +476,7 @@ def gower_distance_matrix(
         }
     )
 
-    feature_values: dict[
-        tuple[str, str],
-        dict[str, float],
-    ] = {}
+    feature_values: dict[tuple[str, str], dict[str, float]] = {}
 
     for group in group_names:
         feature_names = sorted(
@@ -511,33 +496,84 @@ def gower_distance_matrix(
 
                 if feature not in group_features:
                     if is_category_count:
-                        # An absent category means zero instances.
                         values[config_id] = 0.0
                     continue
 
                 value = group_features[feature]
 
                 if value is None:
-                    # None means inapplicable, not zero.
                     continue
 
                 values[config_id] = float(value)
 
-            if values:
-                feature_values[(group, feature)] = values
+            if len(values) < 2:
+                continue
 
-    ranges: dict[tuple[str, str], float] = {}
+            if max(values.values()) == min(values.values()):
+                continue
 
-    for key, values in feature_values.items():
-        ranges[key] = max(values.values()) - min(values.values())
+            feature_values[(group, feature)] = values
+
+    ranges = {
+        key: max(values.values()) - min(values.values())
+        for key, values in feature_values.items()
+    }
+
+    return feature_values, ranges, group_names, len(feature_values)
+
+
+def gower_distance_report(
+    vectors: dict[str, dict[str, dict[str, float | None]]],
+) -> dict[str, Any]:
+    """Return distances and pairwise feature-coverage diagnostics.
+
+    Numeric features are range-normalized across the supplied configurations.
+    Missing category-count features are treated as zero.
+    Inapplicable numeric summaries (None) are excluded.
+
+    Globally constant features are excluded because they carry no
+    discriminatory information.
+
+    Features are averaged within their group, then groups are averaged
+    equally. Pairwise coverage counts how many globally varying features
+    were actually comparable for that pair.
+    """
+
+    _validate_feature_vectors(vectors)
+
+    config_ids = sorted(vectors)
+
+    (
+        feature_values,
+        ranges,
+        group_names,
+        total_varying_features,
+    ) = _prepare_feature_values(vectors)
 
     matrix = {
         config_id: {other_id: 0.0 for other_id in config_ids}
         for config_id in config_ids
     }
 
+    comparable_counts = {
+        config_id: {other_id: 0 for other_id in config_ids}
+        for config_id in config_ids
+    }
+
+    coverage_matrix = {
+        config_id: {other_id: 0.0 for other_id in config_ids}
+        for config_id in config_ids
+    }
+
+    for config_id in config_ids:
+        comparable_counts[config_id][config_id] = total_varying_features
+        coverage_matrix[config_id][config_id] = (
+            1.0 if total_varying_features else 0.0
+        )
+
     for first_id, second_id in combinations(config_ids, 2):
         group_distances: list[float] = []
+        comparable_count = 0
 
         for group in group_names:
             feature_distances: list[float] = []
@@ -553,15 +589,12 @@ def gower_distance_matrix(
                 second_value = values[second_id]
                 feature_range = ranges[(feature_group, feature)]
 
-                if feature_range == 0:
-                    distance = 0.0
-                else:
-                    distance = (
-                        abs(first_value - second_value)
-                        / feature_range
-                    )
+                distance = (
+                    abs(first_value - second_value) / feature_range
+                )
 
                 feature_distances.append(distance)
+                comparable_count += 1
 
             if feature_distances:
                 group_distances.append(
@@ -574,10 +607,67 @@ def gower_distance_matrix(
             else 0.0
         )
 
+        coverage = (
+            comparable_count / total_varying_features
+            if total_varying_features
+            else 0.0
+        )
+
         matrix[first_id][second_id] = distance
         matrix[second_id][first_id] = distance
 
-    return matrix
+        comparable_counts[first_id][second_id] = comparable_count
+        comparable_counts[second_id][first_id] = comparable_count
+
+        coverage_matrix[first_id][second_id] = coverage
+        coverage_matrix[second_id][first_id] = coverage
+
+    constant_features_excluded = []
+
+    all_feature_keys = sorted(
+        {
+            (group, feature)
+            for groups in vectors.values()
+            for group, values in groups.items()
+            for feature in values
+        }
+    )
+
+    for group, feature in all_feature_keys:
+        is_category_count = feature.endswith(".count")
+        values: list[float] = []
+
+        for config_id in config_ids:
+            group_features = vectors[config_id].get(group, {})
+
+            if feature not in group_features:
+                if is_category_count:
+                    values.append(0.0)
+                continue
+
+            value = group_features[feature]
+
+            if value is not None:
+                values.append(float(value))
+
+        if len(values) >= 2 and max(values) == min(values):
+            constant_features_excluded.append(f"{group}.{feature}")
+
+    return {
+        "distances": matrix,
+        "comparable_feature_counts": comparable_counts,
+        "feature_coverage": coverage_matrix,
+        "total_varying_features": total_varying_features,
+        "constant_features_excluded": constant_features_excluded,
+    }
+
+
+def gower_distance_matrix(
+    vectors: dict[str, dict[str, dict[str, float | None]]],
+) -> dict[str, dict[str, float]]:
+    """Calculate a mixed-feature Gower-style distance matrix."""
+
+    return gower_distance_report(vectors)["distances"]
 
 
 def config_distance_matrix(
@@ -599,3 +689,144 @@ def config_distance_matrix(
     }
 
     return gower_distance_matrix(vectors)
+
+
+    def test_constant_features_do_not_dilute_real_distances(self):
+        vectors = {
+            "config-a": {
+                "network": {
+                    "rate": 10.0,
+                    "constant": 5.0,
+                },
+            },
+            "config-b": {
+                "network": {
+                    "rate": 20.0,
+                    "constant": 5.0,
+                },
+            },
+        }
+
+        report = gower_distance_report(vectors)
+
+        self.assertAlmostEqual(
+            report["distances"]["config-a"]["config-b"],
+            1.0,
+        )
+        self.assertEqual(
+            report["constant_features_excluded"],
+            ["network.constant"],
+        )
+
+    def test_pairwise_feature_coverage_reports_missing_values(self):
+        vectors = {
+            "config-a": {
+                "network": {
+                    "rate": 10.0,
+                    "delay": 5.0,
+                },
+            },
+            "config-b": {
+                "network": {
+                    "rate": 20.0,
+                    "delay": None,
+                },
+            },
+            "config-c": {
+                "network": {
+                    "rate": 30.0,
+                    "delay": 15.0,
+                },
+            },
+        }
+
+        report = gower_distance_report(vectors)
+
+        self.assertEqual(report["total_varying_features"], 2)
+
+        self.assertEqual(
+            report["comparable_feature_counts"]["config-a"]["config-b"],
+            1,
+        )
+        self.assertAlmostEqual(
+            report["feature_coverage"]["config-a"]["config-b"],
+            0.5,
+        )
+
+        self.assertEqual(
+            report["comparable_feature_counts"]["config-a"]["config-c"],
+            2,
+        )
+        self.assertAlmostEqual(
+            report["feature_coverage"]["config-a"]["config-c"],
+            1.0,
+        )
+
+    def test_missing_category_counts_are_included_in_coverage(self):
+        vectors = {
+            "config-a": {
+                "composition": {
+                    "bulk.count": 2.0,
+                },
+            },
+            "config-b": {
+                "composition": {},
+            },
+        }
+
+        report = gower_distance_report(vectors)
+
+        self.assertEqual(
+            report["comparable_feature_counts"]["config-a"]["config-b"],
+            1,
+        )
+        self.assertEqual(
+            report["feature_coverage"]["config-a"]["config-b"],
+            1.0,
+        )
+
+    def test_all_constant_features_produce_zero_distance_and_zero_coverage(self):
+        vectors = {
+            "config-a": {
+                "network": {"rate": 100.0},
+            },
+            "config-b": {
+                "network": {"rate": 100.0},
+            },
+        }
+
+        report = gower_distance_report(vectors)
+
+        self.assertEqual(
+            report["distances"]["config-a"]["config-b"],
+            0.0,
+        )
+        self.assertEqual(
+            report["feature_coverage"]["config-a"]["config-b"],
+            0.0,
+        )
+        self.assertEqual(report["total_varying_features"], 0)
+
+    def test_distance_report_matrices_are_symmetric(self):
+        vectors = {
+            "config-a": {
+                "network": {"rate": 10.0, "delay": 5.0},
+            },
+            "config-b": {
+                "network": {"rate": 20.0, "delay": None},
+            },
+        }
+
+        report = gower_distance_report(vectors)
+
+        for matrix_name in (
+            "distances",
+            "comparable_feature_counts",
+            "feature_coverage",
+        ):
+            matrix = report[matrix_name]
+
+            self.assertEqual(
+                matrix["config-a"]["config-b"],
+                matrix["config-b"]["config-a"],
+            )

@@ -1,0 +1,39 @@
+{
+  "generator_config_id": "v2-cfg-06-home-mix-25m",
+  "seed": 206,
+  "modem_rate": "25mbit",
+  "flows": [
+    {
+      "stream_id": "interactive-udp-call",
+      "device_id": "bulk",
+      "protocol": "udp",
+      "server_port": 30283,
+      "label": "interactive"
+    },
+    {
+      "stream_id": "gaming-udp-game",
+      "device_id": "call",
+      "protocol": "udp",
+      "server_port": 32583,
+      "label": "gaming"
+    },
+    {
+      "stream_id": "streaming-udp-tv2",
+      "device_id": "tv1",
+      "protocol": "udp",
+      "server_port": 39997,
+      "label": "streaming",
+      "min_packets": 40,
+      "min_bytes": 32768
+    },
+    {
+      "stream_id": "bulk-udp-upload",
+      "device_id": "tv3",
+      "protocol": "udp",
+      "server_port": 54118,
+      "label": "bulk",
+      "min_packets": 40,
+      "min_bytes": 32768
+    }
+  ]
+}

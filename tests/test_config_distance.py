@@ -556,7 +556,7 @@ class GowerDistanceTests(unittest.TestCase):
 
         self.assertAlmostEqual(
             distances["config-a"]["config-b"],
-            0.5,
+            1.0,
         )
 
     def test_empty_feature_vectors_are_rejected(self):

@@ -1,0 +1,43 @@
+{
+  "generator_config_id": "v2-cfg-15-home-mix-140m",
+  "seed": 215,
+  "modem_rate": "140mbit",
+  "flows": [
+    {
+      "stream_id": "interactive-tcp-call",
+      "device_id": "call",
+      "protocol": "tcp",
+      "server_port": 31443,
+      "label": "interactive",
+      "min_packets": 10,
+      "min_bytes": 1024
+    },
+    {
+      "stream_id": "gaming-tcp-laptop",
+      "device_id": "tv1",
+      "protocol": "tcp",
+      "server_port": 50691,
+      "label": "gaming",
+      "min_packets": 10,
+      "min_bytes": 1024
+    },
+    {
+      "stream_id": "streaming-udp-tv3",
+      "device_id": "tv3",
+      "protocol": "udp",
+      "server_port": 40798,
+      "label": "streaming",
+      "min_packets": 40,
+      "min_bytes": 32768
+    },
+    {
+      "stream_id": "bulk-udp-download",
+      "device_id": "laptop",
+      "protocol": "udp",
+      "server_port": 33258,
+      "label": "bulk",
+      "min_packets": 40,
+      "min_bytes": 32768
+    }
+  ]
+}

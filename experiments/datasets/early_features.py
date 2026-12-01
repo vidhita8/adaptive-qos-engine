@@ -14,6 +14,8 @@ from pathlib import Path
 from typing import Any, Iterable
 
 
+# Traceability and ground-truth fields. These must never enter the model
+# feature matrix, except for protocol, which is an explicitly permitted input.
 FLOW_METADATA_FIELDS = (
     "flow_id",
     "device_id",
@@ -29,11 +31,9 @@ PACKET_EVENT_REQUIRED_FIELDS = (
     "packet_size",
 )
 
-EARLY_FEATURE_FIELDS = (
-    "flow_id",
-    "device_id",
-    "generator_config_id",
-    "label",
+# Explicit allowlist for classifier inputs. Identifiers and the target label
+# are deliberately excluded. Protocol is retained as an allowed predictor.
+MODEL_FEATURE_FIELDS = (
     "protocol",
     "age_s",
     "packet_count",
@@ -46,7 +46,20 @@ EARLY_FEATURE_FIELDS = (
     "direction_ratio",
 )
 
-DEFAULT_AGES_S = (1.0, 2.0, 5.0)
+EARLY_FEATURE_FIELDS = (
+    *FLOW_METADATA_FIELDS,
+    "age_s",
+    "packet_count",
+    "packet_size_mean",
+    "packet_size_std",
+    "inter_arrival_mean",
+    "inter_arrival_std",
+    "bytes_per_second",
+    "packets_per_second",
+    "direction_ratio",
+)
+
+DEFAULT_AGES_S = (1.0, 2.0, 5.0, 10.0)
 DEFAULT_MIN_PACKETS = 2
 
 
@@ -96,6 +109,41 @@ def _parse_number(
         )
 
     if minimum is not None and number < minimum:
+        raise ValueError(
+            f"{field} must be >= {minimum} for flow {flow_id}"
+        )
+
+    return number
+
+
+def _parse_integer(
+    value: str,
+    field: str,
+    flow_id: str,
+    *,
+    minimum: int = 0,
+) -> int:
+    """Parse an integer without losing precision on large timestamps."""
+    try:
+        number = int(value)
+    except (TypeError, ValueError) as exc:
+        try:
+            numeric_value = float(value)
+        except (TypeError, ValueError):
+            raise ValueError(
+                f"Invalid integer {field} for flow {flow_id}: {value!r}"
+            ) from exc
+
+        if not math.isfinite(numeric_value):
+            raise ValueError(
+                f"Non-finite {field} for flow {flow_id}: {value!r}"
+            ) from exc
+
+        raise ValueError(
+            f"{field} must be an integer for flow {flow_id}"
+        ) from exc
+
+    if number < minimum:
         raise ValueError(
             f"{field} must be >= {minimum} for flow {flow_id}"
         )
@@ -164,28 +212,18 @@ def _load_packet_events(
                 f"Packet event references unknown flow ID: {flow_id}"
             )
 
-        timestamp = _parse_number(
+        timestamp = _parse_integer(
             row["timestamp_ns"],
             "timestamp_ns",
             flow_id,
             minimum=0,
         )
-        packet_size = _parse_number(
+        packet_size = _parse_integer(
             row["packet_size"],
             "packet_size",
             flow_id,
             minimum=1,
         )
-
-        if not timestamp.is_integer():
-            raise ValueError(
-                f"timestamp_ns must be an integer for flow {flow_id}"
-            )
-
-        if not packet_size.is_integer():
-            raise ValueError(
-                f"packet_size must be an integer for flow {flow_id}"
-            )
 
         direction = row["direction"]
 
@@ -195,9 +233,11 @@ def _load_packet_events(
             )
 
         events[flow_id].append(
-            (int(timestamp), direction, int(packet_size))
+            (timestamp, direction, packet_size)
         )
 
+    # Packet capture arrival order is not guaranteed to be chronological.
+    # Sorting also makes equal timestamps deterministic.
     for flow_events in events.values():
         flow_events.sort(key=lambda event: event[0])
 
@@ -323,7 +363,6 @@ def extract_early_features(
 
             observed = _get_observed_events(events, age_s)
 
-            # Check eligibility before calculating statistical features.
             if len(observed) < min_packets:
                 excluded += 1
                 continue
@@ -381,7 +420,7 @@ def main() -> None:
         nargs="+",
         type=float,
         default=list(DEFAULT_AGES_S),
-        help="Observation ages in seconds (default: 1 2 5).",
+        help="Observation ages in seconds (default: 1 2 5 10).",
     )
 
     parser.add_argument(

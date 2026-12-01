@@ -417,6 +417,112 @@ class DatasetAuditTests(unittest.TestCase):
             )
         )
 
+    def test_protocol_class_distribution_is_reported(self):
+        rows = [
+            make_valid_row("f1", "cfg-test-1", "interactive"),
+            make_valid_row("f2", "cfg-test-1", "interactive", protocol="tcp"),
+            make_valid_row("f3", "cfg-test-1", "gaming"),
+            make_valid_row("f4", "cfg-test-2", "streaming"),
+            make_valid_row("f5", "cfg-test-2", "bulk"),
+        ]
+
+        self.write_csv(rows)
+        report = audit_csv_integrity(self.csv_path, self.plan)
+
+        self.assertEqual(
+            report["protocol_class_counts"]["udp"]["interactive"],
+            1,
+        )
+        self.assertEqual(
+            report["protocol_class_counts"]["tcp"]["interactive"],
+            1,
+        )
+        self.assertEqual(
+            report["protocol_class_counts"]["tcp"]["bulk"],
+            1,
+        )
+
+    def test_device_class_distribution_is_reported(self):
+        rows = [
+            make_valid_row("f1", "cfg-test-1", "interactive"),
+            make_valid_row("f2", "cfg-test-1", "gaming"),
+            make_valid_row("f3", "cfg-test-2", "streaming"),
+            make_valid_row(
+                "f4", "cfg-test-2", "bulk", device_id="bulk"
+            ),
+        ]
+
+        self.write_csv(rows)
+        report = audit_csv_integrity(self.csv_path, self.plan)
+
+        self.assertEqual(
+            report["device_class_counts"]["call"]["interactive"],
+            1,
+        )
+        self.assertEqual(
+            report["device_class_counts"]["game"]["gaming"],
+            1,
+        )
+
+    def test_protocol_device_class_joint_counts_are_reported(self):
+        rows = [
+            make_valid_row("f1", "cfg-test-1", "interactive"),
+            make_valid_row("f2", "cfg-test-1", "interactive", protocol="tcp"),
+            make_valid_row("f3", "cfg-test-2", "streaming"),
+        ]
+
+        self.write_csv(rows)
+        report = audit_csv_integrity(self.csv_path, self.plan)
+
+        self.assertEqual(
+            report["protocol_device_class_counts"]["udp"]["call"]["interactive"],
+            1,
+        )
+        self.assertEqual(
+            report["protocol_device_class_counts"]["tcp"]["call"]["interactive"],
+            1,
+        )
+
+    def test_run_identity_is_reported_as_unavailable_when_absent(self):
+        rows = [
+            make_valid_row("f1", "cfg-test-1", "interactive"),
+            make_valid_row("f2", "cfg-test-1", "gaming"),
+        ]
+
+        self.write_csv(rows)
+        report = audit_csv_integrity(self.csv_path, self.plan)
+
+        self.assertFalse(report["run_identity"]["available"])
+        self.assertIsNone(report["run_identity"]["config_to_run_cardinality"])
+        self.assertIsNone(report["run_identity"]["run_to_config_cardinality"])
+
+    def test_ml_feature_policy_is_reported(self):
+        self.write_csv([
+            make_valid_row("f1", "cfg-test-1", "interactive"),
+        ])
+
+        report = audit_csv_integrity(self.csv_path, self.plan)
+
+        self.assertIn("protocol", report["ml_feature_policy"]["allowed"])
+        self.assertNotIn("device_id", report["ml_feature_policy"]["allowed"])
+        self.assertIn("device_id", report["ml_feature_policy"]["excluded"])
+        self.assertIn("duration_s", report["ml_feature_policy"]["excluded"])
+        self.assertIn("label", report["ml_feature_policy"]["target"])
+
+    def test_ml_limitations_do_not_fail_integrity_audit(self):
+        self.write_csv([
+            make_valid_row("f1", "cfg-test-1", "interactive"),
+        ])
+
+        report = audit_csv_integrity(self.csv_path, self.plan)
+
+        self.assertTrue(report["valid"])
+        self.assertIn("limitations", report["ml_assessment"])
+        self.assertIn(
+            "run_id is absent",
+            report["ml_assessment"]["limitations"],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

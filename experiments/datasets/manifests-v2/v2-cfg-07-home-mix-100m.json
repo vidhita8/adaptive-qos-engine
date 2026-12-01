@@ -1,0 +1,46 @@
+{
+  "generator_config_id": "v2-cfg-07-home-mix-100m",
+  "seed": 207,
+  "modem_rate": "100mbit",
+  "flows": [
+    {
+      "stream_id": "interactive-tcp-laptop",
+      "device_id": "laptop",
+      "protocol": "tcp",
+      "server_port": 46579,
+      "label": "interactive",
+      "min_packets": 10,
+      "min_bytes": 1024
+    },
+    {
+      "stream_id": "gaming-udp-game",
+      "device_id": "game",
+      "protocol": "udp",
+      "server_port": 51594,
+      "label": "gaming"
+    },
+    {
+      "stream_id": "streaming-http-tv1-a",
+      "device_id": "tv2",
+      "protocol": "tcp",
+      "server_port": 51923,
+      "label": "streaming"
+    },
+    {
+      "stream_id": "streaming-http-tv1-b",
+      "device_id": "call",
+      "protocol": "tcp",
+      "server_port": 49884,
+      "label": "streaming"
+    },
+    {
+      "stream_id": "bulk-udp-download",
+      "device_id": "bulk",
+      "protocol": "udp",
+      "server_port": 57966,
+      "label": "bulk",
+      "min_packets": 40,
+      "min_bytes": 32768
+    }
+  ]
+}

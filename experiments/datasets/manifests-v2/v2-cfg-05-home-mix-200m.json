@@ -1,0 +1,48 @@
+{
+  "generator_config_id": "v2-cfg-05-home-mix-200m",
+  "seed": 205,
+  "modem_rate": "200mbit",
+  "flows": [
+    {
+      "stream_id": "interactive-tcp-call",
+      "device_id": "tv3",
+      "protocol": "tcp",
+      "server_port": 44234,
+      "label": "interactive",
+      "min_packets": 10,
+      "min_bytes": 1024
+    },
+    {
+      "stream_id": "gaming-tcp-game",
+      "device_id": "laptop",
+      "protocol": "tcp",
+      "server_port": 45786,
+      "label": "gaming",
+      "min_packets": 10,
+      "min_bytes": 1024
+    },
+    {
+      "stream_id": "streaming-http-laptop-a",
+      "device_id": "game",
+      "protocol": "tcp",
+      "server_port": 53741,
+      "label": "streaming"
+    },
+    {
+      "stream_id": "streaming-http-laptop-b",
+      "device_id": "call",
+      "protocol": "tcp",
+      "server_port": 33228,
+      "label": "streaming"
+    },
+    {
+      "stream_id": "bulk-tcp-upload",
+      "device_id": "tv2",
+      "protocol": "tcp",
+      "server_port": 47570,
+      "label": "bulk",
+      "min_packets": 40,
+      "min_bytes": 32768
+    }
+  ]
+}

@@ -6,7 +6,11 @@ from pathlib import Path
 
 from experiments.datasets.early_features import (
     EARLY_FEATURE_FIELDS,
+    MODEL_FEATURE_FIELDS,
     extract_early_features,
+)
+from experiments.datasets.config_distance import (
+    gower_distance_report,
 )
 
 
@@ -90,6 +94,25 @@ class EarlyFeatureTests(unittest.TestCase):
         with self.output_csv.open(newline="") as handle:
             return list(csv.DictReader(handle))
 
+    def test_default_observation_ages_include_one_two_five_and_ten_seconds(self):
+        summary = extract_early_features(
+            self.flows_csv,
+            self.events_csv,
+            self.output_csv,
+        )
+
+        self.assertEqual(
+            summary["eligible_flows_by_age"],
+            {
+                "1.0": 2,
+                "2.0": 2,
+                "5.0": 2,
+                "10.0": 2,
+            },
+        )
+
+        self.assertEqual(summary["output_rows"], 8)
+
     def test_extracts_features_for_each_observation_age(self):
         summary = extract_early_features(
             self.flows_csv,
@@ -113,10 +136,7 @@ class EarlyFeatureTests(unittest.TestCase):
             {"1.0": 0, "2.0": 0, "5.0": 0},
         )
 
-        self.assertEqual(
-            len(rows),
-            summary["output_rows"],
-        )
+        self.assertEqual(len(rows), summary["output_rows"])
 
     def test_output_has_expected_columns_and_metadata(self):
         extract_early_features(
@@ -146,6 +166,32 @@ class EarlyFeatureTests(unittest.TestCase):
         self.assertEqual(by_flow["flow-2"]["device_id"], "tv1")
         self.assertEqual(by_flow["flow-2"]["protocol"], "tcp")
 
+    def test_model_feature_allowlist_excludes_identifiers_and_labels(self):
+        banned_fields = {
+            "flow_id",
+            "device_id",
+            "generator_config_id",
+            "label",
+            "duration_s",
+            "total_packets",
+            "total_bytes",
+            "source_ip",
+            "destination_ip",
+            "source_port",
+            "destination_port",
+        }
+
+        self.assertTrue(MODEL_FEATURE_FIELDS)
+        self.assertTrue(
+            set(MODEL_FEATURE_FIELDS).issubset(EARLY_FEATURE_FIELDS)
+        )
+        self.assertTrue(
+            set(MODEL_FEATURE_FIELDS).isdisjoint(banned_fields)
+        )
+
+        # Protocol is an explicitly permitted predictor.
+        self.assertIn("protocol", MODEL_FEATURE_FIELDS)
+
     def test_features_use_only_packets_inside_observation_window(self):
         extract_early_features(
             self.flows_csv,
@@ -171,10 +217,7 @@ class EarlyFeatureTests(unittest.TestCase):
         self.assertAlmostEqual(float(flow["inter_arrival_std"]), 0.15)
         self.assertAlmostEqual(float(flow["bytes_per_second"]), 600.0)
         self.assertAlmostEqual(float(flow["packets_per_second"]), 3.0)
-        self.assertAlmostEqual(
-            float(flow["direction_ratio"]),
-            2 / 3,
-        )
+        self.assertAlmostEqual(float(flow["direction_ratio"]), 2 / 3)
 
     def test_packet_exactly_at_observation_boundary_is_included(self):
         self.write_events([
@@ -198,6 +241,60 @@ class EarlyFeatureTests(unittest.TestCase):
 
         self.assertEqual(int(rows["flow-1"]["packet_count"]), 2)
         self.assertEqual(int(rows["flow-2"]["packet_count"]), 2)
+
+    def test_equal_packet_timestamps_are_handled_correctly(self):
+        self.write_events([
+            ("flow-1", 1_000_000_000, "outbound", 100),
+            ("flow-1", 1_000_000_000, "inbound", 200),
+            ("flow-1", 1_500_000_000, "outbound", 300),
+            ("flow-2", 2_000_000_000, "inbound", 500),
+            ("flow-2", 2_000_000_000, "outbound", 600),
+        ])
+
+        extract_early_features(
+            self.flows_csv,
+            self.events_csv,
+            self.output_csv,
+            ages_s=[1],
+        )
+
+        rows = {
+            row["flow_id"]: row
+            for row in self.read_output()
+        }
+
+        flow = rows["flow-1"]
+
+        self.assertEqual(int(flow["packet_count"]), 3)
+        self.assertAlmostEqual(float(flow["inter_arrival_mean"]), 0.25)
+        self.assertAlmostEqual(float(flow["inter_arrival_std"]), 0.25)
+
+    def test_out_of_order_packet_events_are_sorted_chronologically(self):
+        self.write_events([
+            ("flow-1", 1_500_000_000, "outbound", 300),
+            ("flow-1", 1_000_000_000, "outbound", 100),
+            ("flow-1", 1_100_000_000, "inbound", 200),
+            ("flow-2", 2_200_000_000, "inbound", 600),
+            ("flow-2", 2_000_000_000, "inbound", 500),
+        ])
+
+        extract_early_features(
+            self.flows_csv,
+            self.events_csv,
+            self.output_csv,
+            ages_s=[1],
+        )
+
+        rows = {
+            row["flow_id"]: row
+            for row in self.read_output()
+        }
+
+        flow = rows["flow-1"]
+
+        self.assertEqual(int(flow["packet_count"]), 3)
+        self.assertAlmostEqual(float(flow["packet_size_mean"]), 200.0)
+        self.assertAlmostEqual(float(flow["inter_arrival_mean"]), 0.25)
 
     def test_packets_after_observation_age_do_not_change_features(self):
         baseline_events = [
@@ -305,10 +402,7 @@ class EarlyFeatureTests(unittest.TestCase):
             ("unknown-flow", 1_000_000_000, "outbound", 100),
         ])
 
-        with self.assertRaisesRegex(
-            ValueError,
-            "unknown flow ID",
-        ):
+        with self.assertRaisesRegex(ValueError, "unknown flow ID"):
             extract_early_features(
                 self.flows_csv,
                 self.events_csv,
@@ -321,10 +415,7 @@ class EarlyFeatureTests(unittest.TestCase):
             ("flow-1", 1_000_000_000, "sideways", 100),
         ])
 
-        with self.assertRaisesRegex(
-            ValueError,
-            "Invalid direction",
-        ):
+        with self.assertRaisesRegex(ValueError, "Invalid direction"):
             extract_early_features(
                 self.flows_csv,
                 self.events_csv,
@@ -406,10 +497,7 @@ class EarlyFeatureTests(unittest.TestCase):
             },
         ])
 
-        with self.assertRaisesRegex(
-            ValueError,
-            "Duplicate flow_id",
-        ):
+        with self.assertRaisesRegex(ValueError, "Duplicate flow_id"):
             extract_early_features(
                 self.flows_csv,
                 self.events_csv,

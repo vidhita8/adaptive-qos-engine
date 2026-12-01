@@ -1,0 +1,44 @@
+{
+  "generator_config_id": "v2-cfg-14-home-mix-30m",
+  "seed": 214,
+  "modem_rate": "30mbit",
+  "flows": [
+    {
+      "stream_id": "interactive-udp-call",
+      "device_id": "laptop",
+      "protocol": "udp",
+      "server_port": 46950,
+      "label": "interactive"
+    },
+    {
+      "stream_id": "gaming-udp-laptop",
+      "device_id": "game",
+      "protocol": "udp",
+      "server_port": 53873,
+      "label": "gaming"
+    },
+    {
+      "stream_id": "streaming-http-tv2-a",
+      "device_id": "tv2",
+      "protocol": "tcp",
+      "server_port": 41644,
+      "label": "streaming"
+    },
+    {
+      "stream_id": "streaming-http-tv2-b",
+      "device_id": "call",
+      "protocol": "tcp",
+      "server_port": 43593,
+      "label": "streaming"
+    },
+    {
+      "stream_id": "bulk-udp-upload",
+      "device_id": "bulk",
+      "protocol": "udp",
+      "server_port": 39803,
+      "label": "bulk",
+      "min_packets": 40,
+      "min_bytes": 32768
+    }
+  ]
+}
