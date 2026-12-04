@@ -1,0 +1,13 @@
+schema_version: 1
+name: drop-80-30
+split: held_out
+duration_s: 75
+ip_version: 4
+demand: mixed_saturated
+capacity_events:
+- at_s: 0
+  download_mbps: 80
+  upload_mbps: 80
+- at_s: 19
+  download_mbps: 30
+  upload_mbps: 30

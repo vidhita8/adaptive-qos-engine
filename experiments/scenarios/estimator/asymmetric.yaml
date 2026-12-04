@@ -1,0 +1,13 @@
+schema_version: 1
+name: asymmetric
+split: held_out
+duration_s: 75
+ip_version: 4
+demand: mixed_saturated
+capacity_events:
+- at_s: 0
+  download_mbps: 100
+  upload_mbps: 20
+- at_s: 20
+  download_mbps: 60
+  upload_mbps: 12

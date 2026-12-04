@@ -1,0 +1,13 @@
+schema_version: 1
+name: mixed-65-17
+split: reserved
+duration_s: 75
+ip_version: 4
+demand: mixed_saturated
+capacity_events:
+- at_s: 0
+  download_mbps: 65
+  upload_mbps: 35
+- at_s: 25
+  download_mbps: 17
+  upload_mbps: 22

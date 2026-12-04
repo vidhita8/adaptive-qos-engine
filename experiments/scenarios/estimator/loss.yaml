@@ -1,0 +1,13 @@
+schema_version: 1
+name: loss
+split: held_out
+duration_s: 75
+ip_version: 4
+demand: mixed_saturated
+capacity_events:
+- at_s: 0
+  download_mbps: 80
+  upload_mbps: 80
+impairments:
+- at_s: 20
+  loss_pct: 1

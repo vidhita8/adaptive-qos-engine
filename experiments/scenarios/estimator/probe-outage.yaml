@@ -1,0 +1,13 @@
+schema_version: 1
+name: probe-outage
+split: held_out
+duration_s: 75
+ip_version: 4
+demand: mixed_saturated
+capacity_events:
+- at_s: 0
+  download_mbps: 80
+  upload_mbps: 80
+probe_outages:
+- start_s: 20
+  end_s: 35

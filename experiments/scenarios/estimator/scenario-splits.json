@@ -1,0 +1,29 @@
+{
+  "seed": 7102026,
+  "repetitions": 10,
+  "dev": {
+    "drop-100-50": "690f7019fca1e9165375c93eb76f98219e7aeaae6ce7de3cd73f8f12512f5fef",
+    "drop-100-20": "ad7d90bbe06f5730490a6eac87be91b5f9842b62eac08a128cdbbbaba2a90101"
+  },
+  "held_out": {
+    "drop-80-30": "7fea80a832d8d4b9b79647d99cfb610763519aca9294f280dcdf4358440fd80e",
+    "drop-50-10": "b35390c068e671b2c5aa06703f0ceeda073c3a5a653cda9bbbc547709ec36772",
+    "drop-100-20-late": "a2d38d43b0f60b6db52d7a39ccc6a3546f837b11637214ff2cfcc1e0dbc55707",
+    "recovery": "5394d520ce3f58302e8cf37337eb96654dfca0662748aaea2aa2d5910c06952a",
+    "square-wave": "9b45a62103df7cc576a5855f9b668fc6d41383328075831f53f1d03440b58357",
+    "ramp": "09627c1dcfcab6b91dc56fa1d85c1ec85c1a13be3a6fe4056ffaa74322a1c7e7",
+    "jitter": "bcf41caf57b0abdafa4551bcdf284429eabb97d4946bbd94d2d532a46a28f96f",
+    "loss": "7f0f80abd2c55d0735f98eba2cc69d5078183b9975d95360f9ba963f389ac7f4",
+    "low-demand": "0074067ce4427417d2acf33e34edb62ceef85492dfd605b1b6031f1688b23c23",
+    "probe-outage": "13bfc39595540f20bef1435c55e2bb471b8bcd0357f56cde5190ba9e71de26a5",
+    "estimator-crash": "8abb630a5f804239356c2bc6e9c98f56d1299ae8619aa2b7a515b4e073b119b8",
+    "asymmetric": "01518569a2a20139c59fcd54e11a04462cb90d6fba0020962dc1e688b7ea8a72",
+    "ipv6-drop": "12113e96a2cd4ea1acdd3cb84aef5417ecfd583adb8b6e2e6716f7e74754eed8",
+    "ipv6-asymmetric": "ccd1d8c2f1577f1bb43c8a06a3b8d49031200bd64fc665cfa253554ede6e2cc4"
+  },
+  "reserved": {
+    "mixed-65-17": "ddf37add307dceeace062222560df74d64e27326227fabacee4cd3455a0f0bf6",
+    "recovery-25-73": "c6965f245b5f40634c2bd5a6d23c38e9e3013eb3811b43890502ad04246f4edf",
+    "ipv6-mixed": "8f0180374e0b7e1f5e16bbdcaecfab8aa8b63f8794f1df8b257d866eb77996dd"
+  }
+}

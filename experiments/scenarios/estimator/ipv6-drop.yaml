@@ -1,0 +1,13 @@
+schema_version: 1
+name: ipv6-drop
+split: held_out
+duration_s: 75
+ip_version: 6
+demand: mixed_saturated
+capacity_events:
+- at_s: 0
+  download_mbps: 80
+  upload_mbps: 80
+- at_s: 20
+  download_mbps: 30
+  upload_mbps: 30

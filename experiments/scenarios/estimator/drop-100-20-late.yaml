@@ -1,0 +1,13 @@
+schema_version: 1
+name: drop-100-20-late
+split: held_out
+duration_s: 75
+ip_version: 4
+demand: mixed_saturated
+capacity_events:
+- at_s: 0
+  download_mbps: 100
+  upload_mbps: 100
+- at_s: 31
+  download_mbps: 20
+  upload_mbps: 20

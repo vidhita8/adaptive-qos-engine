@@ -1,0 +1,11 @@
+schema_version: 1
+name: estimator-crash
+split: held_out
+duration_s: 75
+ip_version: 4
+demand: mixed_saturated
+capacity_events:
+- at_s: 0
+  download_mbps: 80
+  upload_mbps: 80
+estimator_crash_at_s: 20

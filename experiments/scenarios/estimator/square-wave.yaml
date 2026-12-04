@@ -1,0 +1,22 @@
+schema_version: 1
+name: square-wave
+split: held_out
+duration_s: 110
+ip_version: 4
+demand: mixed_saturated
+capacity_events:
+- at_s: 0
+  download_mbps: 100
+  upload_mbps: 100
+- at_s: 20
+  download_mbps: 20
+  upload_mbps: 20
+- at_s: 40
+  download_mbps: 100
+  upload_mbps: 100
+- at_s: 60
+  download_mbps: 20
+  upload_mbps: 20
+- at_s: 80
+  download_mbps: 100
+  upload_mbps: 100

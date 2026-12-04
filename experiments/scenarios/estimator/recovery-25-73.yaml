@@ -1,0 +1,13 @@
+schema_version: 1
+name: recovery-25-73
+split: reserved
+duration_s: 120
+ip_version: 4
+demand: mixed_saturated
+capacity_events:
+- at_s: 0
+  download_mbps: 25
+  upload_mbps: 25
+- at_s: 23
+  download_mbps: 73
+  upload_mbps: 73
