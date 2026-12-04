@@ -1,0 +1,6 @@
+{
+  "capture_plan": "step6-packet-windows-v1",
+  "development": ["step6-dev-01", "step6-dev-02", "step6-dev-03", "step6-dev-04"],
+  "confirmation": ["step6-confirmation-05", "step6-confirmation-06", "step6-confirmation-07", "step6-confirmation-08"],
+  "rationale": "Reserve four fresh controlled configurations before model tuning. All v1 data and the parked v2 capture are excluded from this age-specific experiment."
+}

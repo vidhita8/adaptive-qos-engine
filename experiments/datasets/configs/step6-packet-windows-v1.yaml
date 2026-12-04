@@ -1,0 +1,889 @@
+schema_version: 1
+name: step6-packet-windows-v1
+description: Fresh controlled packet captures for Step 6; dev and confirmation identified
+  by prefix.
+idle_timeout_s: 5.0
+port_range:
+  min_port: 30000
+  max_port: 59999
+configs:
+- config_id: step6-dev-01
+  seed: 630101
+  description: Step 6 dev at 28 Mbps
+  modem_rate: 28mbit
+  capture_duration_s: 53.0
+  streams:
+  - id: call-1
+    device_id: call
+    label: interactive
+    kind: udp_dataset
+    rate: 42
+    duration_s: 13.0
+    sessions: 12
+    rounds: 3
+    pattern: regular
+    min_payload_bytes: 127
+    max_payload_bytes: 164
+  - id: laptop-call
+    device_id: laptop
+    label: interactive
+    kind: udp_dataset
+    rate: 29
+    duration_s: 13.0
+    sessions: 12
+    rounds: 3
+    pattern: regular
+    min_payload_bytes: 91
+    max_payload_bytes: 146
+  - id: game-1
+    device_id: game
+    label: gaming
+    kind: udp_dataset
+    rate: 50
+    duration_s: 13.0
+    sessions: 12
+    rounds: 3
+    pattern: bursty
+    burst_size: 4
+    intra_burst_gap_ms: 2.0
+    min_payload_bytes: 58
+    max_payload_bytes: 164
+  - id: laptop-game
+    device_id: laptop
+    label: gaming
+    kind: udp_dataset
+    rate: 37
+    duration_s: 13.0
+    sessions: 12
+    rounds: 3
+    pattern: bursty
+    burst_size: 3
+    intra_burst_gap_ms: 3.0
+    min_payload_bytes: 51
+    max_payload_bytes: 136
+  - id: tv1-stream
+    device_id: tv1
+    label: streaming
+    kind: http_chunks
+    duration_s: 35.0
+    min_chunk_bytes: 109200
+    max_chunk_bytes: 291200
+    min_interval_s: 0.2
+    max_interval_s: 0.36
+  - id: tv2-stream
+    device_id: tv2
+    label: streaming
+    kind: http_chunks
+    duration_s: 35.0
+    min_chunk_bytes: 136500
+    max_chunk_bytes: 364000
+    min_interval_s: 0.22
+    max_interval_s: 0.4
+  - id: tv3-stream
+    device_id: tv3
+    label: streaming
+    kind: http_chunks
+    duration_s: 35.0
+    min_chunk_bytes: 91000
+    max_chunk_bytes: 254800
+    min_interval_s: 0.18
+    max_interval_s: 0.34
+  - id: laptop-stream
+    device_id: laptop
+    label: streaming
+    kind: http_chunks
+    duration_s: 35.0
+    min_chunk_bytes: 81900
+    max_chunk_bytes: 218400
+    min_interval_s: 0.2
+    max_interval_s: 0.35
+  - id: bulk-up
+    device_id: bulk
+    label: bulk
+    kind: iperf3_tcp
+    direction: upload
+    streams: 8
+    rounds: 3
+    round_duration_s: 12
+    bitrate: 5M
+    gap_s: 0.05
+  - id: laptop-down
+    device_id: laptop
+    label: bulk
+    kind: iperf3_tcp
+    direction: download
+    streams: 6
+    rounds: 3
+    round_duration_s: 12
+    bitrate: 5M
+    gap_s: 0.05
+- config_id: step6-dev-02
+  seed: 630102
+  description: Step 6 dev at 47 Mbps
+  modem_rate: 47mbit
+  capture_duration_s: 53.0
+  streams:
+  - id: call-1
+    device_id: call
+    label: interactive
+    kind: udp_dataset
+    rate: 58
+    duration_s: 13.0
+    sessions: 12
+    rounds: 3
+    pattern: regular
+    min_payload_bytes: 116
+    max_payload_bytes: 149
+  - id: laptop-call
+    device_id: laptop
+    label: interactive
+    kind: udp_dataset
+    rate: 41
+    duration_s: 13.0
+    sessions: 12
+    rounds: 3
+    pattern: regular
+    min_payload_bytes: 83
+    max_payload_bytes: 133
+  - id: game-1
+    device_id: game
+    label: gaming
+    kind: udp_dataset
+    rate: 70
+    duration_s: 13.0
+    sessions: 12
+    rounds: 3
+    pattern: bursty
+    burst_size: 4
+    intra_burst_gap_ms: 2.0
+    min_payload_bytes: 53
+    max_payload_bytes: 149
+  - id: laptop-game
+    device_id: laptop
+    label: gaming
+    kind: udp_dataset
+    rate: 53
+    duration_s: 13.0
+    sessions: 12
+    rounds: 3
+    pattern: bursty
+    burst_size: 3
+    intra_burst_gap_ms: 3.0
+    min_payload_bytes: 46
+    max_payload_bytes: 124
+  - id: tv1-stream
+    device_id: tv1
+    label: streaming
+    kind: http_chunks
+    duration_s: 35.0
+    min_chunk_bytes: 99600
+    max_chunk_bytes: 265600
+    min_interval_s: 0.2
+    max_interval_s: 0.36
+  - id: tv2-stream
+    device_id: tv2
+    label: streaming
+    kind: http_chunks
+    duration_s: 35.0
+    min_chunk_bytes: 124500
+    max_chunk_bytes: 332000
+    min_interval_s: 0.22
+    max_interval_s: 0.4
+  - id: tv3-stream
+    device_id: tv3
+    label: streaming
+    kind: http_chunks
+    duration_s: 35.0
+    min_chunk_bytes: 83000
+    max_chunk_bytes: 232400
+    min_interval_s: 0.18
+    max_interval_s: 0.34
+  - id: laptop-stream
+    device_id: laptop
+    label: streaming
+    kind: http_chunks
+    duration_s: 35.0
+    min_chunk_bytes: 74700
+    max_chunk_bytes: 199200
+    min_interval_s: 0.2
+    max_interval_s: 0.35
+  - id: bulk-up
+    device_id: bulk
+    label: bulk
+    kind: iperf3_tcp
+    direction: upload
+    streams: 8
+    rounds: 3
+    round_duration_s: 12
+    bitrate: 7M
+    gap_s: 0.05
+  - id: laptop-down
+    device_id: laptop
+    label: bulk
+    kind: iperf3_tcp
+    direction: download
+    streams: 6
+    rounds: 3
+    round_duration_s: 12
+    bitrate: 7M
+    gap_s: 0.05
+- config_id: step6-dev-03
+  seed: 630103
+  description: Step 6 dev at 83 Mbps
+  modem_rate: 83mbit
+  capture_duration_s: 53.0
+  streams:
+  - id: call-1
+    device_id: call
+    label: interactive
+    kind: udp_dataset
+    rate: 46
+    duration_s: 13.0
+    sessions: 12
+    rounds: 3
+    pattern: regular
+    min_payload_bytes: 164
+    max_payload_bytes: 211
+  - id: laptop-call
+    device_id: laptop
+    label: interactive
+    kind: udp_dataset
+    rate: 32
+    duration_s: 13.0
+    sessions: 12
+    rounds: 3
+    pattern: regular
+    min_payload_bytes: 117
+    max_payload_bytes: 187
+  - id: game-1
+    device_id: game
+    label: gaming
+    kind: udp_dataset
+    rate: 55
+    duration_s: 13.0
+    sessions: 12
+    rounds: 3
+    pattern: bursty
+    burst_size: 4
+    intra_burst_gap_ms: 2.0
+    min_payload_bytes: 75
+    max_payload_bytes: 211
+  - id: laptop-game
+    device_id: laptop
+    label: gaming
+    kind: udp_dataset
+    rate: 41
+    duration_s: 13.0
+    sessions: 12
+    rounds: 3
+    pattern: bursty
+    burst_size: 3
+    intra_burst_gap_ms: 3.0
+    min_payload_bytes: 66
+    max_payload_bytes: 176
+  - id: tv1-stream
+    device_id: tv1
+    label: streaming
+    kind: http_chunks
+    duration_s: 35.0
+    min_chunk_bytes: 140400
+    max_chunk_bytes: 374400
+    min_interval_s: 0.2
+    max_interval_s: 0.36
+  - id: tv2-stream
+    device_id: tv2
+    label: streaming
+    kind: http_chunks
+    duration_s: 35.0
+    min_chunk_bytes: 175500
+    max_chunk_bytes: 468000
+    min_interval_s: 0.22
+    max_interval_s: 0.4
+  - id: tv3-stream
+    device_id: tv3
+    label: streaming
+    kind: http_chunks
+    duration_s: 35.0
+    min_chunk_bytes: 117000
+    max_chunk_bytes: 327600
+    min_interval_s: 0.18
+    max_interval_s: 0.34
+  - id: laptop-stream
+    device_id: laptop
+    label: streaming
+    kind: http_chunks
+    duration_s: 35.0
+    min_chunk_bytes: 105300
+    max_chunk_bytes: 280800
+    min_interval_s: 0.2
+    max_interval_s: 0.35
+  - id: bulk-up
+    device_id: bulk
+    label: bulk
+    kind: iperf3_tcp
+    direction: upload
+    streams: 8
+    rounds: 3
+    round_duration_s: 12
+    bitrate: 6M
+    gap_s: 0.05
+  - id: laptop-down
+    device_id: laptop
+    label: bulk
+    kind: iperf3_tcp
+    direction: download
+    streams: 6
+    rounds: 3
+    round_duration_s: 12
+    bitrate: 6M
+    gap_s: 0.05
+- config_id: step6-dev-04
+  seed: 630104
+  description: Step 6 dev at 128 Mbps
+  modem_rate: 128mbit
+  capture_duration_s: 53.0
+  streams:
+  - id: call-1
+    device_id: call
+    label: interactive
+    kind: udp_dataset
+    rate: 62
+    duration_s: 13.0
+    sessions: 12
+    rounds: 3
+    pattern: regular
+    min_payload_bytes: 154
+    max_payload_bytes: 198
+  - id: laptop-call
+    device_id: laptop
+    label: interactive
+    kind: udp_dataset
+    rate: 44
+    duration_s: 13.0
+    sessions: 12
+    rounds: 3
+    pattern: regular
+    min_payload_bytes: 110
+    max_payload_bytes: 176
+  - id: game-1
+    device_id: game
+    label: gaming
+    kind: udp_dataset
+    rate: 75
+    duration_s: 13.0
+    sessions: 12
+    rounds: 3
+    pattern: bursty
+    burst_size: 4
+    intra_burst_gap_ms: 2.0
+    min_payload_bytes: 70
+    max_payload_bytes: 198
+  - id: laptop-game
+    device_id: laptop
+    label: gaming
+    kind: udp_dataset
+    rate: 56
+    duration_s: 13.0
+    sessions: 12
+    rounds: 3
+    pattern: bursty
+    burst_size: 3
+    intra_burst_gap_ms: 3.0
+    min_payload_bytes: 62
+    max_payload_bytes: 165
+  - id: tv1-stream
+    device_id: tv1
+    label: streaming
+    kind: http_chunks
+    duration_s: 35.0
+    min_chunk_bytes: 132000
+    max_chunk_bytes: 352000
+    min_interval_s: 0.2
+    max_interval_s: 0.36
+  - id: tv2-stream
+    device_id: tv2
+    label: streaming
+    kind: http_chunks
+    duration_s: 35.0
+    min_chunk_bytes: 165000
+    max_chunk_bytes: 440000
+    min_interval_s: 0.22
+    max_interval_s: 0.4
+  - id: tv3-stream
+    device_id: tv3
+    label: streaming
+    kind: http_chunks
+    duration_s: 35.0
+    min_chunk_bytes: 110000
+    max_chunk_bytes: 308000
+    min_interval_s: 0.18
+    max_interval_s: 0.34
+  - id: laptop-stream
+    device_id: laptop
+    label: streaming
+    kind: http_chunks
+    duration_s: 35.0
+    min_chunk_bytes: 99000
+    max_chunk_bytes: 264000
+    min_interval_s: 0.2
+    max_interval_s: 0.35
+  - id: bulk-up
+    device_id: bulk
+    label: bulk
+    kind: iperf3_tcp
+    direction: upload
+    streams: 8
+    rounds: 3
+    round_duration_s: 12
+    bitrate: 8M
+    gap_s: 0.05
+  - id: laptop-down
+    device_id: laptop
+    label: bulk
+    kind: iperf3_tcp
+    direction: download
+    streams: 6
+    rounds: 3
+    round_duration_s: 12
+    bitrate: 8M
+    gap_s: 0.05
+- config_id: step6-confirmation-05
+  seed: 630105
+  description: Step 6 confirmation at 34 Mbps
+  modem_rate: 34mbit
+  capture_duration_s: 53.0
+  streams:
+  - id: call-1
+    device_id: call
+    label: interactive
+    kind: udp_dataset
+    rate: 56
+    duration_s: 13.0
+    sessions: 12
+    rounds: 3
+    pattern: regular
+    min_payload_bytes: 158
+    max_payload_bytes: 203
+  - id: laptop-call
+    device_id: laptop
+    label: interactive
+    kind: udp_dataset
+    rate: 40
+    duration_s: 13.0
+    sessions: 12
+    rounds: 3
+    pattern: regular
+    min_payload_bytes: 113
+    max_payload_bytes: 181
+  - id: game-1
+    device_id: game
+    label: gaming
+    kind: udp_dataset
+    rate: 68
+    duration_s: 13.0
+    sessions: 12
+    rounds: 3
+    pattern: bursty
+    burst_size: 4
+    intra_burst_gap_ms: 2.0
+    min_payload_bytes: 72
+    max_payload_bytes: 203
+  - id: laptop-game
+    device_id: laptop
+    label: gaming
+    kind: udp_dataset
+    rate: 51
+    duration_s: 13.0
+    sessions: 12
+    rounds: 3
+    pattern: bursty
+    burst_size: 3
+    intra_burst_gap_ms: 3.0
+    min_payload_bytes: 63
+    max_payload_bytes: 169
+  - id: tv1-stream
+    device_id: tv1
+    label: streaming
+    kind: http_chunks
+    duration_s: 35.0
+    min_chunk_bytes: 135600
+    max_chunk_bytes: 361600
+    min_interval_s: 0.2
+    max_interval_s: 0.36
+  - id: tv2-stream
+    device_id: tv2
+    label: streaming
+    kind: http_chunks
+    duration_s: 35.0
+    min_chunk_bytes: 169500
+    max_chunk_bytes: 452000
+    min_interval_s: 0.22
+    max_interval_s: 0.4
+  - id: tv3-stream
+    device_id: tv3
+    label: streaming
+    kind: http_chunks
+    duration_s: 35.0
+    min_chunk_bytes: 113000
+    max_chunk_bytes: 316400
+    min_interval_s: 0.18
+    max_interval_s: 0.34
+  - id: laptop-stream
+    device_id: laptop
+    label: streaming
+    kind: http_chunks
+    duration_s: 35.0
+    min_chunk_bytes: 101700
+    max_chunk_bytes: 271200
+    min_interval_s: 0.2
+    max_interval_s: 0.35
+  - id: bulk-up
+    device_id: bulk
+    label: bulk
+    kind: iperf3_tcp
+    direction: upload
+    streams: 8
+    rounds: 3
+    round_duration_s: 12
+    bitrate: 7M
+    gap_s: 0.05
+  - id: laptop-down
+    device_id: laptop
+    label: bulk
+    kind: iperf3_tcp
+    direction: download
+    streams: 6
+    rounds: 3
+    round_duration_s: 12
+    bitrate: 7M
+    gap_s: 0.05
+- config_id: step6-confirmation-06
+  seed: 630106
+  description: Step 6 confirmation at 58 Mbps
+  modem_rate: 58mbit
+  capture_duration_s: 53.0
+  streams:
+  - id: call-1
+    device_id: call
+    label: interactive
+    kind: udp_dataset
+    rate: 39
+    duration_s: 13.0
+    sessions: 12
+    rounds: 3
+    pattern: regular
+    min_payload_bytes: 151
+    max_payload_bytes: 194
+  - id: laptop-call
+    device_id: laptop
+    label: interactive
+    kind: udp_dataset
+    rate: 27
+    duration_s: 13.0
+    sessions: 12
+    rounds: 3
+    pattern: regular
+    min_payload_bytes: 108
+    max_payload_bytes: 173
+  - id: game-1
+    device_id: game
+    label: gaming
+    kind: udp_dataset
+    rate: 47
+    duration_s: 13.0
+    sessions: 12
+    rounds: 3
+    pattern: bursty
+    burst_size: 4
+    intra_burst_gap_ms: 2.0
+    min_payload_bytes: 69
+    max_payload_bytes: 194
+  - id: laptop-game
+    device_id: laptop
+    label: gaming
+    kind: udp_dataset
+    rate: 35
+    duration_s: 13.0
+    sessions: 12
+    rounds: 3
+    pattern: bursty
+    burst_size: 3
+    intra_burst_gap_ms: 3.0
+    min_payload_bytes: 60
+    max_payload_bytes: 162
+  - id: tv1-stream
+    device_id: tv1
+    label: streaming
+    kind: http_chunks
+    duration_s: 35.0
+    min_chunk_bytes: 129600
+    max_chunk_bytes: 345600
+    min_interval_s: 0.2
+    max_interval_s: 0.36
+  - id: tv2-stream
+    device_id: tv2
+    label: streaming
+    kind: http_chunks
+    duration_s: 35.0
+    min_chunk_bytes: 162000
+    max_chunk_bytes: 432000
+    min_interval_s: 0.22
+    max_interval_s: 0.4
+  - id: tv3-stream
+    device_id: tv3
+    label: streaming
+    kind: http_chunks
+    duration_s: 35.0
+    min_chunk_bytes: 108000
+    max_chunk_bytes: 302400
+    min_interval_s: 0.18
+    max_interval_s: 0.34
+  - id: laptop-stream
+    device_id: laptop
+    label: streaming
+    kind: http_chunks
+    duration_s: 35.0
+    min_chunk_bytes: 97200
+    max_chunk_bytes: 259200
+    min_interval_s: 0.2
+    max_interval_s: 0.35
+  - id: bulk-up
+    device_id: bulk
+    label: bulk
+    kind: iperf3_tcp
+    direction: upload
+    streams: 8
+    rounds: 3
+    round_duration_s: 12
+    bitrate: 5M
+    gap_s: 0.05
+  - id: laptop-down
+    device_id: laptop
+    label: bulk
+    kind: iperf3_tcp
+    direction: download
+    streams: 6
+    rounds: 3
+    round_duration_s: 12
+    bitrate: 5M
+    gap_s: 0.05
+- config_id: step6-confirmation-07
+  seed: 630107
+  description: Step 6 confirmation at 96 Mbps
+  modem_rate: 96mbit
+  capture_duration_s: 53.0
+  streams:
+  - id: call-1
+    device_id: call
+    label: interactive
+    kind: udp_dataset
+    rate: 54
+    duration_s: 13.0
+    sessions: 12
+    rounds: 3
+    pattern: regular
+    min_payload_bytes: 120
+    max_payload_bytes: 155
+  - id: laptop-call
+    device_id: laptop
+    label: interactive
+    kind: udp_dataset
+    rate: 38
+    duration_s: 13.0
+    sessions: 12
+    rounds: 3
+    pattern: regular
+    min_payload_bytes: 86
+    max_payload_bytes: 138
+  - id: game-1
+    device_id: game
+    label: gaming
+    kind: udp_dataset
+    rate: 65
+    duration_s: 13.0
+    sessions: 12
+    rounds: 3
+    pattern: bursty
+    burst_size: 4
+    intra_burst_gap_ms: 2.0
+    min_payload_bytes: 55
+    max_payload_bytes: 155
+  - id: laptop-game
+    device_id: laptop
+    label: gaming
+    kind: udp_dataset
+    rate: 49
+    duration_s: 13.0
+    sessions: 12
+    rounds: 3
+    pattern: bursty
+    burst_size: 3
+    intra_burst_gap_ms: 3.0
+    min_payload_bytes: 48
+    max_payload_bytes: 129
+  - id: tv1-stream
+    device_id: tv1
+    label: streaming
+    kind: http_chunks
+    duration_s: 35.0
+    min_chunk_bytes: 103200
+    max_chunk_bytes: 275200
+    min_interval_s: 0.2
+    max_interval_s: 0.36
+  - id: tv2-stream
+    device_id: tv2
+    label: streaming
+    kind: http_chunks
+    duration_s: 35.0
+    min_chunk_bytes: 129000
+    max_chunk_bytes: 344000
+    min_interval_s: 0.22
+    max_interval_s: 0.4
+  - id: tv3-stream
+    device_id: tv3
+    label: streaming
+    kind: http_chunks
+    duration_s: 35.0
+    min_chunk_bytes: 86000
+    max_chunk_bytes: 240800
+    min_interval_s: 0.18
+    max_interval_s: 0.34
+  - id: laptop-stream
+    device_id: laptop
+    label: streaming
+    kind: http_chunks
+    duration_s: 35.0
+    min_chunk_bytes: 77400
+    max_chunk_bytes: 206400
+    min_interval_s: 0.2
+    max_interval_s: 0.35
+  - id: bulk-up
+    device_id: bulk
+    label: bulk
+    kind: iperf3_tcp
+    direction: upload
+    streams: 8
+    rounds: 3
+    round_duration_s: 12
+    bitrate: 6M
+    gap_s: 0.05
+  - id: laptop-down
+    device_id: laptop
+    label: bulk
+    kind: iperf3_tcp
+    direction: download
+    streams: 6
+    rounds: 3
+    round_duration_s: 12
+    bitrate: 6M
+    gap_s: 0.05
+- config_id: step6-confirmation-08
+  seed: 630108
+  description: Step 6 confirmation at 147 Mbps
+  modem_rate: 147mbit
+  capture_duration_s: 53.0
+  streams:
+  - id: call-1
+    device_id: call
+    label: interactive
+    kind: udp_dataset
+    rate: 48
+    duration_s: 13.0
+    sessions: 12
+    rounds: 3
+    pattern: regular
+    min_payload_bytes: 169
+    max_payload_bytes: 218
+  - id: laptop-call
+    device_id: laptop
+    label: interactive
+    kind: udp_dataset
+    rate: 33
+    duration_s: 13.0
+    sessions: 12
+    rounds: 3
+    pattern: regular
+    min_payload_bytes: 121
+    max_payload_bytes: 194
+  - id: game-1
+    device_id: game
+    label: gaming
+    kind: udp_dataset
+    rate: 57
+    duration_s: 13.0
+    sessions: 12
+    rounds: 3
+    pattern: bursty
+    burst_size: 4
+    intra_burst_gap_ms: 2.0
+    min_payload_bytes: 77
+    max_payload_bytes: 218
+  - id: laptop-game
+    device_id: laptop
+    label: gaming
+    kind: udp_dataset
+    rate: 43
+    duration_s: 13.0
+    sessions: 12
+    rounds: 3
+    pattern: bursty
+    burst_size: 3
+    intra_burst_gap_ms: 3.0
+    min_payload_bytes: 68
+    max_payload_bytes: 182
+  - id: tv1-stream
+    device_id: tv1
+    label: streaming
+    kind: http_chunks
+    duration_s: 35.0
+    min_chunk_bytes: 145200
+    max_chunk_bytes: 387200
+    min_interval_s: 0.2
+    max_interval_s: 0.36
+  - id: tv2-stream
+    device_id: tv2
+    label: streaming
+    kind: http_chunks
+    duration_s: 35.0
+    min_chunk_bytes: 181500
+    max_chunk_bytes: 484000
+    min_interval_s: 0.22
+    max_interval_s: 0.4
+  - id: tv3-stream
+    device_id: tv3
+    label: streaming
+    kind: http_chunks
+    duration_s: 35.0
+    min_chunk_bytes: 121000
+    max_chunk_bytes: 338800
+    min_interval_s: 0.18
+    max_interval_s: 0.34
+  - id: laptop-stream
+    device_id: laptop
+    label: streaming
+    kind: http_chunks
+    duration_s: 35.0
+    min_chunk_bytes: 108900
+    max_chunk_bytes: 290400
+    min_interval_s: 0.2
+    max_interval_s: 0.35
+  - id: bulk-up
+    device_id: bulk
+    label: bulk
+    kind: iperf3_tcp
+    direction: upload
+    streams: 8
+    rounds: 3
+    round_duration_s: 12
+    bitrate: 6M
+    gap_s: 0.05
+  - id: laptop-down
+    device_id: laptop
+    label: bulk
+    kind: iperf3_tcp
+    direction: download
+    streams: 6
+    rounds: 3
+    round_duration_s: 12
+    bitrate: 6M
+    gap_s: 0.05
