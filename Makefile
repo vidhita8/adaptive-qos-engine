@@ -38,3 +38,25 @@ ml-early:
 ml-confirm:
 	test -s "$(ML_OUTPUT)/package/v1-model.joblib" || $(MAKE) ml-package
 	$(ML_PYTHON) -m experiments.ml.confirm_full_flow "$(ML_PACKET_DATA)" "$(ML_PACKET_SPLIT)" "$(ML_OUTPUT)/package/v1-model.joblib" "$(ML_OUTPUT)/full-flow-confirmation.json"
+
+.PHONY: estimator estimator-dev estimator-test
+
+ESTIMATOR_PYTHON ?= .venv/bin/python
+ESTIMATOR_OUTPUT ?= experiments/results/estimator/reproduction
+ESTIMATOR_OPTIONS ?=
+
+estimator-test:
+	$(ESTIMATOR_PYTHON) -m unittest discover -s tests -p test_capacity_estimator.py
+
+estimator-dev: estimator-test
+	mkdir -p "$(ESTIMATOR_OUTPUT)"
+	sudo $(ESTIMATOR_PYTHON) -m experiments.estimator_benchmark tuning "$(ESTIMATOR_OUTPUT)/dev" $(ESTIMATOR_OPTIONS)
+	$(ESTIMATOR_PYTHON) -m experiments.estimator_report "$(ESTIMATOR_OUTPUT)/dev" "$(ESTIMATOR_OUTPUT)/dev.json"
+	$(ESTIMATOR_PYTHON) -m experiments.estimator_plots "$(ESTIMATOR_OUTPUT)/dev" "$(ESTIMATOR_OUTPUT)/dev-plots"
+
+estimator: estimator-dev
+	$(ESTIMATOR_PYTHN) -m experiments.estimator_acceptance "$(ESTIMATOR_OUTPUT)/dev.json" "$(ESTIMATOR_OUTPUT)/dev-audit.json" --split dev --require-complete
+	sudo $(ESTIMATOR_PYTHON) -m experiments.estimator_benchmark held_out "$(ESTIMATOR_OUTPUT)/held-out" $(ESTIMATOR_OPTIONS)
+	$(ESTIMATOR_PYTHON) -m experiments.estimator_report "$(ESTIMATOR_OUTPUT)/held-out" "$(ESTIMATOR_OUTPUT)/held-out.json"
+	$(ESTIMATOR_PYTHON) -m experiments.estimator_plots "$(ESTIMATOR_OUTPUT)/held-out" "$(ESTIMATOR_OUTPUT)/held-out-plots"
+	$(ESTIMATOR_PYTHN) -m experiments.estimator_acceptance "$(ESTIMATOR_OUTPUT)/held-out.json" "$(ESTIMATOR_OUTPUT)/held-out-audit.json" --split held_out --require-complete

@@ -71,7 +71,8 @@ def main():
             f"payload-bytes must be between {REQUEST.size} and 1472"
         )
 
-    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    sock = socket.socket(socket.AF_INET6 if ":" in args.server else socket.AF_INET,
+                         socket.SOCK_DGRAM)
     sock.setblocking(False)
 
     output = Path(args.output)

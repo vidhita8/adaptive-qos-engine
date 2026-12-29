@@ -1,0 +1,21 @@
+{
+  "active_flows": 0,
+  "exported_by_label": {
+    "bulk": 240,
+    "gaming": 24,
+    "interactive": 24,
+    "streaming": 220
+  },
+  "exported_flows": 508,
+  "filtered_by_label": {
+    "bulk": 15
+  },
+  "filtered_flows": 15,
+  "ignored_interface_packets": 0,
+  "invalid_packets": 6,
+  "non_device_packets": 0,
+  "unmatched_endpoints": {
+    "call:icmp:0": 6
+  },
+  "unmatched_packets": 6
+}

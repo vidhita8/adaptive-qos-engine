@@ -21,6 +21,8 @@ from typing import Any
 
 from scapy.all import IP, IPv6, TCP, UDP
 
+from traffic.capacity_probe import PORT as CAPACITY_PROBE_PORT
+
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUTPUT = ROOT / "experiments" / "datasets" / "flows.csv"
@@ -410,6 +412,8 @@ class FlowCollector:
         packet_size: int,
         timestamp: float,
     ) -> None:
+        if protocol == "udp" and CAPACITY_PROBE_PORT in (src_port, dst_port):
+            return
         device_id = INTERFACES[interface]
         known_addresses = self.device_addresses.get(device_id, set())
 

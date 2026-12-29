@@ -10,10 +10,10 @@ REQUEST = struct.Struct("!QQ")
 RESPONSE = struct.Struct("!QQQQ")
 
 
-def serve(port):
-    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+def serve(port, ipv6=False):
+    sock = socket.socket(socket.AF_INET6 if ipv6 else socket.AF_INET, socket.SOCK_DGRAM)
     sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-    sock.bind(("0.0.0.0", port))
+    sock.bind(("::" if ipv6 else "0.0.0.0", port))
 
     print(f"[UDP ECHO] Listening on UDP port {port}", flush=True)
 
@@ -42,6 +42,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--ports", nargs="+", type=int,
                         default=[6001, 6002])
+    parser.add_argument("--ipv6", action="store_true")
     args = parser.parse_args()
 
     import threading
@@ -51,7 +52,7 @@ def main():
     for port in args.ports:
         thread = threading.Thread(
             target=serve,
-            args=(port,),
+            args=(port, args.ipv6),
             daemon=True,
         )
         thread.start()
